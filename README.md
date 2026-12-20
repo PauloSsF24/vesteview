@@ -241,3 +241,15 @@ A página inicial oferece atalhos. Clima, closet, cadastro, sugestões, favorito
 - Navegue pelas oito páginas. Confira o destaque exclusivo em /closet/new.
 - Alterne os temas, teste o teclado e experimente uma largura de 320 px.
 - Saia da conta e abra /closet diretamente. O acesso deve exigir login.
+
+## Etapa 07 — Dashboard e clima
+
+A saudação usa a hora do navegador. Em /weather, busque uma cidade brasileira pelo nome, sem o estado, e selecione um resultado. O perfil guarda o nome e o estado em profiles.city e BR em country_code. Uma nova escolha substitui a anterior. O servidor envia o termo da busca e depois as coordenadas da cidade ao Open-Meteo, sem e-mail ou identificador de conta. Não usa GPS. A consulta é feita ao abrir a página ou ao atualizar pelo botão. Em caso de nomes iguais dentro do mesmo estado vale o primeiro resultado da API.
+
+Temperatura e sensação em °C, vento em km/h, umidade e maior probabilidade de precipitação do dia em %. Os valores são arredondados para exibição. A previsão inclui hoje e os quatro dias seguintes. A API gratuita é destinada a uso não comercial. Antes da exploração comercial, ajuste o provedor ou contrate a licença adequada.
+
+Fontes: [Open-Meteo](https://open-meteo.com/), [GeoNames](https://www.geonames.org/), [licença dos dados](https://creativecommons.org/licenses/by/4.0/), [condições da API](https://open-meteo.com/en/pricing).
+
+O resumo conta peças, favoritos e registros de uso (incluindo repetições) do usuário autenticado. O traço indica contagem indisponível. A primeira sugestão usa até as 1.000 peças mais recentes e respeita os limites inclusivos de sensação térmica. Prioriza itens para chuva se houver precipitação agora ou probabilidade máxima de pelo menos 50%. Combina parte superior e inferior ou uma peça inteira, com calçado e camada externa quando aplicável. Não grava looks nem histórico automaticamente. O cadastro de peças será implementado na etapa 08. Ocasião, cor, preferências, acessórios e rotação de looks ficam para etapas posteriores.
+
+Os arquivos loading.tsx permanecem nas rotas. A etapa não exige migração SQL nem alteração de .env.local.
