@@ -253,3 +253,13 @@ Fontes: [Open-Meteo](https://open-meteo.com/), [GeoNames](https://www.geonames.o
 O resumo conta peças, favoritos e registros de uso (incluindo repetições) do usuário autenticado. O traço indica contagem indisponível. A primeira sugestão usa até as 1.000 peças mais recentes e respeita os limites inclusivos de sensação térmica. Prioriza itens para chuva se houver precipitação agora ou probabilidade máxima de pelo menos 50%. Combina parte superior e inferior ou uma peça inteira, com calçado e camada externa quando aplicável. Não grava looks nem histórico automaticamente. O cadastro de peças será implementado na etapa 08. Ocasião, cor, preferências, acessórios e rotação de looks ficam para etapas posteriores.
 
 Os arquivos loading.tsx permanecem nas rotas. A etapa não exige migração SQL nem alteração de .env.local.
+
+## Etapa 08.1 — Cadastro de peças
+
+Em /closet/new, informe nome e categoria. Descrição, foto, cor, tecido ou material, ocasiões, faixa de sensação térmica e uso na chuva são opcionais. Cada limite ausente deixa aquele lado da faixa aberto. A faixa é inclusiva. A tela usa as categorias e ocasiões do Supabase.
+
+O servidor confere a sessão, associa a peça à conta autenticada e valida os campos, o tipo declarado, a assinatura inicial e o tamanho da foto. O navegador confere se a foto abre. O arquivo original (inclusive metadados, se presentes) vai para o bucket privado clothing-images em uma pasta com o ID do usuário. Limite de 5 MiB por imagem JPEG, PNG ou WebP. Não há link público nem chave administrativa. A etapa pressupõe as migrações de banco, políticas e Storage da etapa 02.
+
+O POST /closet/new/save grava a foto, a peça e os vínculos de ocasiões. Em falhas conhecidas, tenta remover as gravações parciais. Storage e banco não compartilham uma transação. Se houver interrupção ou falha na limpeza, confira os registros e o bucket antes de repetir o envio. Em produção, confira também o limite de upload da hospedagem.
+
+Após salvar, confira a contagem no início. Uma peça inteira compatível ou uma combinação de parte de cima e parte de baixo pode gerar uma sugestão quando há clima disponível. A galeria e a edição serão implementadas nas etapas seguintes.
