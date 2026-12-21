@@ -273,3 +273,11 @@ Ideal para hoje consulta a sensação térmica da cidade salva pelo usuário e p
 Os metadados das peças são consultados em lotes e filtrados no navegador. A tela revela 12 peças por vez. A rota /closet/photo confere a sessão e a propriedade da peça antes de buscar a imagem privada em clothing-images. Não exige bucket público, chave administrativa ou migração. A paleta mostra amostras das cores conhecidas e dos códigos hexadecimais de seis dígitos. Outros tons aparecem pelo nome.
 
 A galeria é de consulta. Edição e exclusão fazem parte da etapa seguinte.
+
+## Etapa 08.3 — Gerenciamento de peças
+
+Abra uma peça em /closet. Editar peça abre o formulário preenchido. Para manter a imagem atual, deixe a foto como está. Troque, remova ou restaure a imagem antes de salvar. Cancelar descarta a edição. Em Excluir, confirme pelo nome da peça ou cancele. A remoção é permanente. Os vínculos com ocasiões e looks são removidos em cascata. Os looks, favoritos e registros de uso permanecem e um look pode ficar sem peças.
+
+A etapa usa Sonner e requer a migração supabase/migrations/202612210001_manage_clothing.sql da etapa 08.3. Ela cria a função vesteview_manage_clothing, executada com as permissões da sessão e RLS, e não altera peças ao ser instalada. Execute uma vez no SQL Editor do projeto ou siga o fluxo de migrações do repositório.
+
+A gravação usa updated_at para detectar conflitos. Dados e ocasiões são alterados em uma única transação no banco. O Storage é separado. Uma imagem nova recebe um caminho próprio. A imagem anterior só é removida após confirmação da gravação e verificação de referências. Em falha de rede com resultado incerto, a aplicação preserva as imagens. Se houver aviso de limpeza, confira a peça e o bucket privado antes de tentar novamente. Não é necessário usar credenciais administrativas na aplicação.

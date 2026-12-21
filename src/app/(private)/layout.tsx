@@ -1,3 +1,4 @@
+import { Notifications } from "@/components/closet/notifications"
 import { Suspense, type ReactNode } from "react"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
@@ -23,6 +24,7 @@ async function Workspace({ children }: Props) {
   return (
     <div className="min-h-dvh lg:flex">
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Pular para o conteúdo</a>
+      <Notifications />
       <Sidebar name={name} logoutAction={logout} />
       <div className="min-w-0 flex-1">
         <div className="flex justify-end px-4 py-4 sm:px-8"><ThemeSwitcher /></div>

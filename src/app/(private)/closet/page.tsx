@@ -19,7 +19,7 @@ async function contents() {
   const batch = 250
   for (;;) {
     const { data, error } = await db.from("clothing_items")
-      .select("id,name,color,fabric,description,image_path,min_temperature,max_temperature,rain_suitable,categories(name),clothing_occasions(occasions(name))")
+      .select("id,updated_at,name,color,fabric,description,image_path,min_temperature,max_temperature,rain_suitable,categories(name),clothing_occasions(occasions(name))")
       .eq("user_id",id).order("created_at",{ascending:false}).order("id",{ascending:false})
       .range(items.length,items.length + batch - 1)
     if (error || !data) return null

@@ -1,5 +1,5 @@
 export type Item = {
-  id: string; name: string; category: string; occasions: string[]
+  id: string; updated_at: string; name: string; category: string; occasions: string[]
   fabric: string | null; description: string | null; color: string | null
   min_temperature: number | null; max_temperature: number | null
   rain_suitable: boolean; hasPhoto: boolean
