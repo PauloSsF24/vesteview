@@ -263,3 +263,13 @@ O servidor confere a sessão, associa a peça à conta autenticada e valida os c
 O POST /closet/new/save grava a foto, a peça e os vínculos de ocasiões. Em falhas conhecidas, tenta remover as gravações parciais. Storage e banco não compartilham uma transação. Se houver interrupção ou falha na limpeza, confira os registros e o bucket antes de repetir o envio. Em produção, confira também o limite de upload da hospedagem.
 
 Após salvar, confira a contagem no início. Uma peça inteira compatível ou uma combinação de parte de cima e parte de baixo pode gerar uma sugestão quando há clima disponível. A galeria e a edição serão implementadas nas etapas seguintes.
+
+## Etapa 08.2 — Galeria do closet
+
+Em /closet, busque peças pelo nome, com ou sem acentos. Combine categoria, cor, ocasião, temperatura e a opção Para chuva. A ordenação inicial é por cadastro mais recente. A lista e a grade abrem os mesmos detalhes, inclusive descrição, material e ocasiões. Feche pelo botão, pela tecla Escape ou clicando fora do painel.
+
+Ideal para hoje consulta a sensação térmica da cidade salva pelo usuário e preenche a temperatura. As extremidades da faixa são inclusivas. Um limite vazio é aberto e peças sem limites também aparecem. A chuva é uma escolha independente. Sem clima disponível, ainda é possível filtrar manualmente.
+
+Os metadados das peças são consultados em lotes e filtrados no navegador. A tela revela 12 peças por vez. A rota /closet/photo confere a sessão e a propriedade da peça antes de buscar a imagem privada em clothing-images. Não exige bucket público, chave administrativa ou migração. A paleta mostra amostras das cores conhecidas e dos códigos hexadecimais de seis dígitos. Outros tons aparecem pelo nome.
+
+A galeria é de consulta. Edição e exclusão fazem parte da etapa seguinte.
