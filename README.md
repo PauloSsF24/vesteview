@@ -281,3 +281,11 @@ Abra uma peça em /closet. Editar peça abre o formulário preenchido. Para mant
 A etapa usa Sonner e requer a migração supabase/migrations/202612210001_manage_clothing.sql da etapa 08.3. Ela cria a função vesteview_manage_clothing, executada com as permissões da sessão e RLS, e não altera peças ao ser instalada. Execute uma vez no SQL Editor do projeto ou siga o fluxo de migrações do repositório.
 
 A gravação usa updated_at para detectar conflitos. Dados e ocasiões são alterados em uma única transação no banco. O Storage é separado. Uma imagem nova recebe um caminho próprio. A imagem anterior só é removida após confirmação da gravação e verificação de referências. Em falha de rede com resultado incerto, a aplicação preserva as imagens. Se houver aviso de limpeza, confira a peça e o bucket privado antes de tentar novamente. Não é necessário usar credenciais administrativas na aplicação.
+
+## Etapa 08.4 — Look do dia com fotos
+
+No dashboard, clique em uma peça para abrir os detalhes ou em Ver look completo para ir a /outfits. A visualização ampliada exibe a função de cada peça no look, categoria, cor se disponível, faixa térmica e marcação para chuva. O botão de atualizar consulta os dados novamente. O look é recalculado pela rota aberta, sem registro automático no histórico ou nos favoritos.
+
+A sugestão considera as 1.000 peças mais recentes. A base precisa de uma peça inteira ou de uma parte de cima e uma de baixo. Quando compatíveis, entram um calçado e até um acessório. O casaco entra abaixo de 18 °C ou, se adequado para chuva, abaixo de 25 °C em condições de chuva. O critério de chuva usa a previsão de precipitação máxima de pelo menos 50% no dia ou os códigos atuais de garoa, chuva, pancadas de chuva e trovoada. A mensagem conta só as peças marcadas para chuva na combinação. A marcação é informada pelo usuário.
+
+As imagens usam a rota privada /closet/photo e a versão da peça. Sem foto indica ausência de imagem cadastrada. Foto indisponível indica falha na leitura. As consultas respeitam a sessão do usuário. Não há migração SQL nem dependência nova.

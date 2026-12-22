@@ -2,7 +2,9 @@ import Link from "next/link"
 import { Cloud, CloudRain, CloudSun, Heart, History, MapPin, Moon, Plus, Shirt, Sparkles, Sun, Wind, Droplets } from "lucide-react"
 import { getWeather, wardrobe, type WeatherState } from "@/lib/vesteview/data"
 import { describe } from "@/lib/vesteview/weather"
-import { suggest } from "@/lib/vesteview/looks"
+import { LookGallery } from "./look-gallery"
+import { loadLook } from "@/lib/vesteview/look-selection"
+import { guidance, rainExpected, suggest } from "@/lib/vesteview/looks"
 import { Refresh } from "./refresh"
 
 const box = "rounded-3xl border bg-card p-5 sm:p-7"
@@ -45,24 +47,34 @@ export function WeatherCard({ state, details = false }: { state: WeatherState; d
 export async function LookCard({ details = false }: { details?: boolean }) {
   const [closet, state] = await Promise.all([wardrobe(), getWeather()])
   const w = state.data
-  const wet = !!w && (w.days[0].rain >= 50 || w.code >= 50)
-  const items = w ? suggest(closet.pieces, closet.categories, w.feels, wet) : []
+  const wet = !!w && rainExpected(w.code, w.days[0].rain)
+  const selected = w && !closet.failed ? suggest(closet.pieces, closet.categories, w.feels, wet) : []
+  const items = await loadLook(selected, closet.categories)
   const empty = !closet.pieces.length
   const message = closet.failed ? "Não foi possível consultar suas peças. Tente novamente em instantes."
     : empty ? "Adicione uma peça inteira ou uma parte de cima e uma de baixo para receber sua primeira combinação."
     : !w ? state.message
+    : !items ? "Não foi possível conferir os detalhes das peças. Atualize a sugestão."
     : !items.length ? "Ainda falta uma combinação compatível com a sensação térmica de hoje."
-    : "Para a sensação de " + Math.round(w.feels) + "°C" + (wet ? ", priorizamos peças próprias para chuva." : ".")
-  const href = empty || (w && !items.length) ? "/closet/new" : !w ? "/weather" : details ? "/closet" : "/outfits"
+    : guidance(items,w.feels,wet)
+  const href = empty || (w && !items?.length) ? "/closet/new" : !w ? "/weather" : details ? "/closet" : "/outfits"
   return <section className={box}>
-    <h2 className="flex items-center gap-2 text-lg font-semibold"><Sparkles className="text-primary" size={21} />Look do dia</h2>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="flex items-center gap-2 text-lg font-semibold"><Sparkles className="text-primary" size={21} />Look do dia</h2>
+      {details || closet.failed || !items ? <Refresh /> : !!items.length &&
+        <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{items.length} {items.length === 1 ? "peça" : "peças"}</span>}
+    </div>
+    {details && w && <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      <MapPin size={16} />{w.city} · {describe(w.code,w.daylight)} · Chance máxima de precipitação hoje de {w.days[0].rain}%
+    </p>}
     {!closet.failed && empty && <h3 className="mt-6 text-xl font-semibold">Comece pela primeira peça</h3>}
-    <p className="mt-4 text-sm leading-6 text-muted-foreground">{message}</p>
-    {!closet.failed && <>
-      {!!items.length && <ul className="mt-4 flex flex-wrap gap-2">{items.map(p => <li key={p.id} className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground wrap-anywhere">{p.name}</li>)}</ul>}
-      {details && !!items.length && <p className="mt-4 text-sm text-muted-foreground">A seleção respeita os limites de temperatura informados. Peças sem limites valem para qualquer temperatura.</p>}
-      <Link className={action} href={href}>{href === "/closet/new" ? <><Plus size={16} />Cadastrar peça</> : href === "/weather" ? "Consultar clima" : details ? "Abrir meu closet" : "Ver sugestão"}</Link>
+    <p className="mt-3 text-sm leading-6 text-muted-foreground">{message}</p>
+    {!closet.failed && items && <>
+      {items.length > 0 && <LookGallery items={items} large={details} />}
+      {details && items.length > 0 && <p className="mt-5 text-sm text-muted-foreground">Selecione uma peça para abrir os detalhes. Peças sem limites térmicos podem aparecer em qualquer temperatura.</p>}
+      <Link className={action} href={href}>{href === "/closet/new" ? <><Plus size={16} />Cadastrar peça</> : href === "/weather" ? "Consultar clima" : details ? "Abrir meu closet" : "Ver look completo"}</Link>
     </>}
+    {details && w && <p className="mt-4 text-xs text-muted-foreground">Dados de <a className="underline" href="https://open-meteo.com/">Open-Meteo</a> · {w.time.slice(11,16)} no horário local</p>}
   </section>
 }
 

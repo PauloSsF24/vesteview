@@ -21,5 +21,33 @@ export function suggest(items: Piece[], categories: Category[], feels: number, w
   const coat = pick("outerwear"), shoes = pick("footwear")
   if (coat && (feels < 18 || (wet && coat.rain_suitable && feels < 25))) result.push(coat)
   if (shoes) result.push(shoes)
+  const accessory = pick("accessory")
+  if (accessory) result.push(accessory)
   return result
+}
+
+export function rainExpected(code: number, probability: number) {
+  return probability >= 50 || (code >= 51 && code <= 67) ||
+    (code >= 80 && code <= 82) || code >= 95
+}
+
+export function guidance(items: Pick<Piece,"rain_suitable">[], feels: number, wet: boolean) {
+  const intro = "Sensação de " + String(feels).replace(".",",") + "°C. "
+  if (!items.length) return ""
+  if (!wet) return intro + "As peças respeitam as faixas de conforto cadastradas."
+  const count = items.filter(item => item.rain_suitable).length
+  if (!count) return intro + "Há previsão de chuva. Nenhuma peça deste look está marcada para chuva. Considere levar um guarda-chuva."
+  if (count === items.length) return intro + (count === 1
+    ? "A peça foi marcada como adequada para chuva."
+    : "Todas as peças deste look foram marcadas como adequadas para chuva.")
+  return intro + "Há previsão de chuva. Peças marcadas para chuva neste look: " + count + " de " + items.length + "."
+}
+
+const labels: Record<string,string> = {
+  top: "Parte de cima", bottom: "Parte de baixo", full_body: "Peça inteira",
+  outerwear: "Casaco", footwear: "Calçado", accessory: "Acessório",
+}
+export function roleOf(item: Piece, categories: Category[]) {
+  const slot = categories.find(c => c.id === item.category_id)?.slot
+  return slot ? labels[slot] || "Peça" : "Peça"
 }
