@@ -34,9 +34,9 @@ export const getWeather = cache(async (): Promise<WeatherState> => {
 export const wardrobe = cache(async () => {
   const { db, id } = await session()
   const [clothes, categories, favorites, history] = await Promise.all([
-    db.from("clothing_items").select("id,name,category_id,min_temperature,max_temperature,rain_suitable", { count: "exact" })
-      .eq("user_id", id).order("created_at", { ascending: false }).limit(1000),
-    db.from("categories").select("id,slot"),
+    db.from("clothing_items").select("id,name,category_id,fabric,min_temperature,max_temperature,rain_suitable", { count: "exact" })
+      .eq("user_id", id).order("created_at", { ascending: false }).order("id", { ascending:false }).limit(1000),
+    db.from("categories").select("id,slot,slug"),
     db.from("favorites").select("*", { count: "exact", head: true }).eq("user_id", id),
     db.from("outfit_history").select("*", { count: "exact", head: true }).eq("user_id", id),
   ])

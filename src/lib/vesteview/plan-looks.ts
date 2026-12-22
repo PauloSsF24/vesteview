@@ -1,19 +1,22 @@
 import { wardrobe } from "./data"
-import { suggest, rainExpected, type Piece } from "./looks"
+import { recommend, rainExpected, type Piece } from "./looks"
 import { loadLook, type LookItem } from "./look-selection"
 import { advice } from "./planning"
 import type { Hour } from "./weather"
 
-export type Plan = { byTime: Record<string,string[]>; catalog: Record<string,LookItem>; empty: boolean }
+export type Plan = { reasons: Record<string,string[]>; byTime: Record<string,string[]>; catalog: Record<string,LookItem>; empty: boolean }
 
 export async function planLooks(hours: Hour[]): Promise<Plan | null> {
   const closet = await wardrobe()
   if (closet.failed) return null
   const byTime: Record<string,string[]> = {}
+  const reasons: Record<string,string[]> = {}
   const chosen = new Map<string,Piece>()
   for (const h of hours) {
-    const { wet } = advice(hours,h,rainExpected)
-    const items = suggest(closet.pieces,closet.categories,h.feels,wet)
+    const { wet,low,high } = advice(hours,h,rainExpected)
+    const ranked = recommend(closet.pieces,closet.categories,{feels:h.feels,wet,low,high})
+    reasons[h.time] = ranked.map(row => row.reason)
+    const items = ranked.map(row => row.item)
     byTime[h.time] = items.map(p => p.id)
     for (const item of items) chosen.set(item.id,item)
   }
@@ -24,5 +27,5 @@ export async function planLooks(hours: Hour[]): Promise<Plan | null> {
     if (!result) return null
     for (const item of result) catalog[item.id] = item
   }
-  return { byTime, catalog, empty:!closet.pieces.length }
+  return { reasons, byTime, catalog, empty:!closet.pieces.length }
 }

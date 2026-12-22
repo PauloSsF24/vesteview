@@ -41,5 +41,5 @@ export function advice(hours: Hour[], start: Hour, wet: (code: number, probabili
   else if (start.feels < 18) notes.push("Um casaco pode deixar a saída mais confortável.")
   if (start.feels >= 28) notes.push("Para o calor, prefira roupas leves e tecidos respiráveis.")
   if (!notes.length) notes.push("Escolha peças confortáveis para a sensação prevista no horário de saída.")
-  return { wet:Boolean(rain), notes, until:at(span[span.length-1] ?? start) }
+  return { wet:Boolean(rain), low:coldest.feels, high:Math.max(start.feels,...span.map(h => h.feels)), notes, until:at(span[span.length-1] ?? start) }
 }

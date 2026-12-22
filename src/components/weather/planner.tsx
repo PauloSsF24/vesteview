@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, Droplets, MapPin, Moon, Shirt, Snowflake, Sparkles, Sun, Sunrise, Sunset, Wind } from "lucide-react"
+import { LookReasons } from "@/components/dashboard/look-reasons"
 import { LookGallery } from "@/components/dashboard/look-gallery"
 import { degrees } from "@/lib/closet/gallery"
 import { describe, type Forecast, type Hour } from "@/lib/vesteview/weather"
@@ -140,6 +141,7 @@ export function Planner({ weather:w, plan }: { weather: Forecast; plan: Plan | n
       {!plan ? <p role="alert" className="mt-4">Não foi possível consultar o closet. Atualize a página para tentar novamente.</p> :
         pieces.length ? <LookGallery items={pieces} large /> :
         <p className="mt-4 text-sm">{plan.empty ? "Cadastre sua primeira peça para começar." : "Falta uma combinação compatível com a sensação térmica desse horário."}</p>}
+      {plan && pieces.length > 0 && <LookReasons pieces={pieces} reasons={plan.reasons[h.time] ?? []} />}
       <Link className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={plan && !pieces.length ? "/closet/new" : "/closet"}>
         <Shirt size={17} />{plan && !pieces.length ? "Cadastrar peça" : "Abrir meu closet"}
       </Link>

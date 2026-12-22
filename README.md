@@ -301,3 +301,15 @@ As recomendações usam a sensação térmica da saída e os dados disponíveis 
 A seleção considera as mesmas 1.000 peças mais recentes do dashboard. As combinações são calculadas no servidor. As fotos usam a rota privada da galeria. Não há nova tabela, dependência ou variável de ambiente. Esta etapa substitui a previsão de cinco dias da etapa 07 e o critério de chuva baseado no máximo diário da etapa 08.4.
 
 Dados de [Open-Meteo](https://open-meteo.com/), com temperaturas e horários formatados e sugestões calculadas pelo VesteView. [Documentação](https://open-meteo.com/en/docs) e [licença dos dados](https://creativecommons.org/licenses/by/4.0/). A API gratuita é para uso não comercial.
+
+## Etapa 10.1 — Compatibilidade climática
+
+O Início, as Sugestões de looks e a página Clima explicam as escolhas em “Por que este look?”. A previsão considera a saída e os horários disponíveis nas seis horas seguintes, excluindo o instante final.
+
+- Limites de conforto são inclusivos. A peça sai da seleção se a sensação na saída estiver fora da faixa. Dentro dela, recebe 30 pontos de conforto se a previsão permanecer na faixa ou 17 se sair mais tarde.
+- Sem limites, a base é 15 pontos. A partir de 28 °C ou abaixo de 18 °C, o corte e o tecido ajudam a ordenar as roupas. A pontuação térmica fica entre 0 e 30. São estimativas e o tecido por si só não determina o conforto.
+- Se houver previsão de chuva na janela, peças marcadas como adequadas recebem mais 15 pontos. A pontuação interna não representa uma probabilidade.
+- Uma peça inteira compete com a média da parte de cima e da parte de baixo. Empates favorecem o conjunto de duas peças e, na mesma categoria funcional, o primeiro item na ordem de cadastro mais recente.
+- Casacos entram no frio, em quedas de pelo menos 5 °C para menos de 18 °C ou, se adequados para chuva, com tempo chuvoso abaixo de 25 °C. Também respeitam os limites de saída.
+
+A consulta continua limitada às 1.000 peças mais recentes por usuário. Nenhuma migração de banco é necessária.

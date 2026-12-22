@@ -6,7 +6,8 @@ import { getWeather, wardrobe, type WeatherState } from "@/lib/vesteview/data"
 import { describe } from "@/lib/vesteview/weather"
 import { LookGallery } from "./look-gallery"
 import { loadLook } from "@/lib/vesteview/look-selection"
-import { guidance, rainExpected, suggest } from "@/lib/vesteview/looks"
+import { LookReasons } from "./look-reasons"
+import { guidance, rainExpected, recommend } from "@/lib/vesteview/looks"
 import { Refresh } from "./refresh"
 
 const box = "rounded-3xl border bg-card p-5 sm:p-7"
@@ -41,8 +42,11 @@ export async function LookCard({ details = false }: { details?: boolean }) {
   const [closet, state] = await Promise.all([wardrobe(), getWeather()])
   const w = state.data
   const hours = w ? points(w) : []
-  const wet = !!w && advice(hours,hours[0],rainExpected).wet
-  const selected = w && !closet.failed ? suggest(closet.pieces, closet.categories, w.feels, wet) : []
+  const climate = w ? advice(hours,hours[0],rainExpected) : null
+  const wet = climate?.wet ?? false
+  const ranked = w && climate && !closet.failed ? recommend(closet.pieces, closet.categories,
+    {feels:w.feels,wet,low:climate.low,high:climate.high}) : []
+  const selected = ranked.map(row => row.item)
   const items = await loadLook(selected, closet.categories)
   const empty = !closet.pieces.length
   const message = closet.failed ? "Não foi possível consultar suas peças. Tente novamente em instantes."
@@ -65,7 +69,8 @@ export async function LookCard({ details = false }: { details?: boolean }) {
     <p className="mt-3 text-sm leading-6 text-muted-foreground">{message}</p>
     {!closet.failed && items && <>
       {items.length > 0 && <LookGallery items={items} large={details} />}
-      {details && items.length > 0 && <p className="mt-5 text-sm text-muted-foreground">Selecione uma peça para abrir os detalhes. Peças sem limites térmicos podem aparecer em qualquer temperatura.</p>}
+      {items.length > 0 && <LookReasons pieces={items} reasons={ranked.map(row => row.reason)} />}
+      {details && items.length > 0 && <p className="mt-5 text-sm text-muted-foreground">Selecione uma peça para ver os detalhes ou ajustar os limites de conforto.</p>}
       <Link className={action} href={href}>{href === "/closet/new" ? <><Plus size={16} />Cadastrar peça</> : href === "/weather" ? "Consultar clima" : details ? "Abrir meu closet" : "Ver look completo"}</Link>
     </>}
     {details && w && <Link href="/weather" className="ml-3 mt-4 inline-block text-sm font-medium text-primary hover:underline">Planejar outro dia →</Link>}

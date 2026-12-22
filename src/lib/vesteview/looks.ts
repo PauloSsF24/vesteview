@@ -1,29 +1,110 @@
 export type Piece = {
   id: string; name: string; category_id: string; min_temperature: number | null
-  max_temperature: number | null; rain_suitable: boolean
+  max_temperature: number | null; rain_suitable: boolean; fabric?: string | null
 }
-export type Category = { id: string; slot: string }
+export type Category = { id: string; slot: string; slug?: string }
+export type Conditions = { feels: number; wet: boolean; low?: number; high?: number }
+export type Score = { item: Piece; thermal: number; weather: number; total: number; reason: string }
+
+function material(text?: string | null) {
+  const value = (text ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  if (/\b(la|wool|fleece|moletom|veludo|tricot|trico|cashmere|termic[oa]|flanela)\b/.test(value)) return "warm"
+  if (/\b(jeans|denim|couro|sarja)\b/.test(value)) return "dense"
+  if (/\b(linho|linen|viscose|algodao|cotton|liocel|lyocell)\b/.test(value)) return "light"
+  return "unknown"
+}
+
+export function scorePiece(item: Piece, category: Category, context: Conditions): Score | null {
+  const { feels, wet } = context
+  const min = item.min_temperature, max = item.max_temperature
+  if (!Number.isFinite(feels) || (min !== null && feels < min) || (max !== null && feels > max)) return null
+
+  const reasons: string[] = []
+  const explicit = min !== null || max !== null
+  const fitsLater = (min === null || (context.low ?? feels) >= min) && (max === null || (context.high ?? feels) <= max)
+  let thermal = 15
+  const slug = category.slug ?? ""
+  const kind = material(item.fabric)
+  const clothes = ["top","bottom","full_body","outerwear"].includes(category.slot)
+  if (explicit) {
+    // Os dados pessoais de conforto substituem as estimativas por tecido e categoria.
+    thermal = fitsLater ? 30 : 17
+    reasons.push(fitsLater ? "A sensação prevista fica dentro dos limites cadastrados." :
+      "Serve na saída, mas a previsão passa do limite de conforto mais tarde.")
+  } else if (clothes && feels >= 28) {
+    if (slug === "shorts" || slug === "skirt") {
+      thermal += 8
+      reasons.push("O corte mais aberto ganha preferência no calor.")
+    } else if (slug === "tshirt" || slug === "dress") {
+      thermal += 4
+      reasons.push("A categoria ganha preferência em dias quentes.")
+    } else if (slug === "pants") {
+      thermal -= 5
+    }
+    if (kind === "light") {
+      thermal += 7
+      reasons.push("O material cadastrado favorece a escolha para o calor.")
+    } else if (kind === "warm" || kind === "dense") {
+      thermal -= kind === "warm" ? 14 : 8
+      reasons.push("Esse tecido pode esquentar. Se preferir, procure uma opção mais leve.")
+    }
+  } else if (clothes && feels < 18) {
+    if (slug === "pants" || category.slot === "outerwear") {
+      thermal += 7
+      reasons.push("A categoria oferece mais cobertura para o frio.")
+    } else if (slug === "shorts" || slug === "skirt") {
+      thermal -= 8
+      reasons.push("A cobertura pode ser insuficiente para o frio.")
+    }
+    if (kind === "dense" || kind === "warm") {
+      thermal += kind === "warm" ? 8 : 5
+      reasons.push("O material ganha preferência com temperaturas baixas.")
+    }
+  } else if (category.slot === "outerwear" && wet && kind === "warm") {
+    thermal -= 5
+  }
+  thermal = Math.max(0, Math.min(30,thermal))
+  const weather = wet && item.rain_suitable ? 15 : 0
+  if (weather) reasons.push("Você marcou a peça como adequada para chuva.")
+  if (!reasons.length) reasons.push("Completa a combinação e não tem restrição de temperatura cadastrada.")
+  return {item,thermal,weather,total:thermal+weather,reason:reasons.join(" ")}
+}
+
+export function recommend(items: Piece[], categories: Category[], context: Conditions) {
+  const catalog = new Map(categories.map(c => [c.id,c]))
+  const best = new Map<string,Score>()
+  const { feels, wet } = context
+  const cold = feels < 18
+  const cooling = feels - (context.low ?? feels) >= 5 && (context.low ?? feels) < 18
+  for (const item of items) {
+    const category = catalog.get(item.category_id)
+    if (!category) continue
+    const slot = category.slot
+    if (slot === "outerwear" && !cold && !cooling && !(wet && item.rain_suitable && feels < 25)) continue
+    const score = scorePiece(item,category,context)
+    if (!score) continue
+    // Em empate, preserva a ordem por cadastro mais recente.
+    if (score.total > (best.get(slot)?.total ?? -1)) best.set(slot,score)
+  }
+  const top = best.get("top"), bottom = best.get("bottom"), full = best.get("full_body")
+  const chosen: Score[] = []
+  if (full && (!top || !bottom || full.total > (top.total + bottom.total) / 2)) chosen.push(full)
+  else if (top && bottom) chosen.push(top,bottom)
+  else return chosen
+  const coat = best.get("outerwear")
+  if (coat) {
+    const reason = !cold && cooling ? "Leve como camada extra para a queda de temperatura. " : ""
+    chosen.push({...coat,reason:reason + coat.reason})
+  }
+  for (const slot of ["footwear","accessory"]) {
+    const pick = best.get(slot)
+    if (pick) chosen.push(pick)
+  }
+  return chosen
+}
 
 export function suggest(items: Piece[], categories: Category[], feels: number, wet: boolean) {
-  const slots = new Map(categories.map(c => [c.id, c.slot]))
-  const score = (p: Piece) => Number(wet && p.rain_suitable) * 4 +
-    Number(p.min_temperature !== null) + Number(p.max_temperature !== null)
-  const options = items.filter(p =>
-    (p.min_temperature === null || feels >= p.min_temperature) &&
-    (p.max_temperature === null || feels <= p.max_temperature)
-  ).sort((a,b) => score(b) - score(a))
-  const pick = (slot: string) => options.find(p => slots.get(p.category_id) === slot)
-  const top = pick("top"), bottom = pick("bottom"), full = pick("full_body")
-  const result: Piece[] = []
-  if (full && (!top || !bottom || score(full) > (score(top) + score(bottom)) / 2)) result.push(full)
-  else if (top && bottom) result.push(top, bottom)
-  else return result
-  const coat = pick("outerwear"), shoes = pick("footwear")
-  if (coat && (feels < 18 || (wet && coat.rain_suitable && feels < 25))) result.push(coat)
-  if (shoes) result.push(shoes)
-  const accessory = pick("accessory")
-  if (accessory) result.push(accessory)
-  return result
+  return recommend(items,categories,{feels,wet}).map(entry => entry.item)
 }
 
 export function rainExpected(code: number, probability: number) {
@@ -34,7 +115,7 @@ export function rainExpected(code: number, probability: number) {
 export function guidance(items: Pick<Piece,"rain_suitable">[], feels: number, wet: boolean) {
   const intro = "Sensação de " + String(feels).replace(".",",") + "°C. "
   if (!items.length) return ""
-  if (!wet) return intro + "As peças respeitam as faixas de conforto cadastradas."
+  if (!wet) return intro + "A seleção considera o conforto na saída e a previsão das próximas horas."
   const count = items.filter(item => item.rain_suitable).length
   if (!count) return intro + "Há previsão de chuva. Nenhuma peça deste look está marcada para chuva. Considere levar um guarda-chuva."
   if (count === items.length) return intro + (count === 1
