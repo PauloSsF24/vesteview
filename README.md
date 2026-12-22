@@ -289,3 +289,15 @@ No dashboard, clique em uma peça para abrir os detalhes ou em Ver look completo
 A sugestão considera as 1.000 peças mais recentes. A base precisa de uma peça inteira ou de uma parte de cima e uma de baixo. Quando compatíveis, entram um calçado e até um acessório. O casaco entra abaixo de 18 °C ou, se adequado para chuva, abaixo de 25 °C em condições de chuva. O critério de chuva usa a previsão de precipitação máxima de pelo menos 50% no dia ou os códigos atuais de garoa, chuva, pancadas de chuva e trovoada. A mensagem conta só as peças marcadas para chuva na combinação. A marcação é informada pelo usuário.
 
 As imagens usam a rota privada /closet/photo e a versão da peça. Sem foto indica ausência de imagem cadastrada. Foto indisponível indica falha na leitura. As consultas respeitam a sessão do usuário. Não há migração SQL nem dependência nova.
+
+## Etapa 09 — Clima inteligente
+
+Em /weather, escolha uma cidade brasileira ou use a cidade salva no perfil. O painel mostra o clima atual, a sensação, a umidade, o vento e a chance de precipitação por hora. O UV é o máximo diário. Os horários do sol e da previsão usam a hora local da cidade. O traço indica dado ausente.
+
+Escolha uma das sete datas, incluindo hoje. Hoje abre em Agora e mostra até 24 horários a partir da referência da API, inclusive após a meia-noite. Nas demais datas o padrão é meio-dia ou o primeiro horário disponível. Clique em um horário para atualizar o painel, os conselhos e o look. Voltar para agora retorna à previsão atual. A busca de cidade salva a nova escolha, mas a seleção de dia e hora é temporária e não grava um look no histórico.
+
+As recomendações usam a sensação térmica da saída e os dados disponíveis nas seis horas a partir dela. O alerta de chuva considera probabilidade de precipitação de pelo menos 50% ou códigos de chuva, garoa, pancadas ou trovoadas. A máxima diária é mostrada separadamente. Uma queda prevista de pelo menos 5 °C na sensação sugere uma camada extra. Abaixo de 18 °C sugerimos casaco e a partir de 28 °C sugerimos roupas leves. No fim da previsão, a análise usa só os horários restantes.
+
+A seleção considera as mesmas 1.000 peças mais recentes do dashboard. As combinações são calculadas no servidor. As fotos usam a rota privada da galeria. Não há nova tabela, dependência ou variável de ambiente. Esta etapa substitui a previsão de cinco dias da etapa 07 e o critério de chuva baseado no máximo diário da etapa 08.4.
+
+Dados de [Open-Meteo](https://open-meteo.com/), com temperaturas e horários formatados e sugestões calculadas pelo VesteView. [Documentação](https://open-meteo.com/en/docs) e [licença dos dados](https://creativecommons.org/licenses/by/4.0/). A API gratuita é para uso não comercial.

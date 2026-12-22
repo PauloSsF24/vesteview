@@ -3,7 +3,11 @@ import { revalidatePath } from "next/cache"
 import { Suspense } from "react"
 import { getWeather, session } from "@/lib/vesteview/data"
 import { searchPlaces, type Place } from "@/lib/vesteview/weather"
-import { Pending, WeatherCard } from "@/components/dashboard/cards"
+import { Pending } from "@/components/dashboard/cards"
+import { Refresh } from "@/components/dashboard/refresh"
+import { Planner } from "@/components/weather/planner"
+import { points } from "@/lib/vesteview/planning"
+import { planLooks } from "@/lib/vesteview/plan-looks"
 
 export const metadata = { title: "Clima" }
 const button = "min-h-11 cursor-pointer rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
@@ -26,7 +30,13 @@ async function save(query: string, label: string) {
 }
 
 async function Current() {
-  return <WeatherCard state={await getWeather()} details />
+  const state = await getWeather()
+  if (!state.data) return <section role="status" className="flex items-center justify-between gap-4 rounded-3xl border bg-card p-6">
+    <p>{state.message}</p>
+  </section>
+  const w = state.data
+  const plan = await planLooks(points(w))
+  return <Planner key={w.city + w.time} weather={w} plan={plan} />
 }
 
 async function Results({ query }: { query: string }) {
@@ -47,9 +57,13 @@ export default async function Weather({ searchParams }: { searchParams: Promise<
   const params = await searchParams
   const query = typeof params.q === "string" ? params.q.trim() : ""
   return <div className="space-y-6">
-    <h1 className="text-3xl font-semibold tracking-tight">Clima</h1>
-    <div className="grid items-start gap-5 xl:grid-cols-[2fr_3fr]">
-      <section className="space-y-4 rounded-3xl border bg-card p-5 sm:p-7">
+    <header className="flex items-center justify-between gap-3">
+      <h1 className="text-3xl font-semibold tracking-tight">Clima</h1><Refresh />
+    </header>
+    {params.salvo && <p role="status" className="text-sm text-primary">Cidade salva. A previsão também aparece no início.</p>}
+    <details className="rounded-2xl border bg-card p-4" open={Boolean(query || params.erro)}>
+      <summary className="cursor-pointer text-sm font-semibold text-primary">Buscar ou alterar cidade</summary>
+      <div className="mt-4 space-y-4">
         <form action="/weather" method="get">
           <label htmlFor="city" className="font-semibold">Buscar cidade no Brasil</label>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -58,11 +72,10 @@ export default async function Weather({ searchParams }: { searchParams: Promise<
           </div>
         </form>
         {params.erro && <p role="alert" className="text-destructive">Não foi possível salvar a cidade. Repita a busca.</p>}
-        {params.salvo && <p role="status">Cidade salva. A previsão também aparece no início.</p>}
         {query && <Suspense key={query} fallback={<Pending />}><Results query={query} /></Suspense>}
         <p className="text-xs text-muted-foreground">Busca por <a href="https://open-meteo.com/" className="underline">Open-Meteo</a> e <a href="https://www.geonames.org/" className="underline">GeoNames</a>.</p>
-      </section>
-      <Suspense fallback={<Pending />}><Current /></Suspense>
-    </div>
+      </div>
+    </details>
+    <Suspense fallback={<Pending />}><Current /></Suspense>
   </div>
 }

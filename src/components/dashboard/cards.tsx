@@ -1,3 +1,5 @@
+import { degrees } from "@/lib/closet/gallery"
+import { points, advice, percent } from "@/lib/vesteview/planning"
 import Link from "next/link"
 import { Cloud, CloudRain, CloudSun, Heart, History, MapPin, Moon, Plus, Shirt, Sparkles, Sun, Wind, Droplets } from "lucide-react"
 import { getWeather, wardrobe, type WeatherState } from "@/lib/vesteview/data"
@@ -10,7 +12,7 @@ import { Refresh } from "./refresh"
 const box = "rounded-3xl border bg-card p-5 sm:p-7"
 const action = "mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
 
-export function WeatherCard({ state, details = false }: { state: WeatherState; details?: boolean }) {
+export function WeatherCard({ state }: { state: WeatherState }) {
   const w = state.data
   const Icon = !w || w.code >= 50 ? CloudRain : w.code >= 3 ? Cloud : !w.daylight ? Moon : w.code ? CloudSun : Sun
   return <section className={box + " bg-linear-to-br from-secondary/65 to-card"}>
@@ -21,33 +23,25 @@ export function WeatherCard({ state, details = false }: { state: WeatherState; d
     {!w ? <p className="mt-5 text-sm text-muted-foreground">{state.message}</p> : <>
       <div className="my-5 flex flex-wrap items-center gap-4">
         <Icon size={46} strokeWidth={1.6} className="text-primary" />
-        <p className="text-4xl font-semibold tracking-tight">{Math.round(w.temp)}°C</p>
+        <p className="text-4xl font-semibold tracking-tight">{degrees(w.temp)}</p>
         <div className="text-sm"><p className="font-medium">{describe(w.code, w.daylight)}</p>
-          <p className="text-muted-foreground">Sensação de {Math.round(w.feels)}°C</p></div>
+          <p className="text-muted-foreground">Sensação de {degrees(w.feels)}</p></div>
       </div>
       <dl className="grid grid-cols-2 gap-4 border-y py-4 text-sm sm:grid-cols-3">
-        {([[CloudRain, "Chuva hoje", w.days[0].rain + "%"], [Droplets, "Umidade", w.humidity + "%"], [Wind, "Vento", Math.round(w.wind) + " km/h"]] as const).map(([Mark,label,value]) =>
+        {([[CloudRain, "Chuva hoje", percent(w.days[0].rain)], [Droplets, "Umidade", w.humidity + "%"], [Wind, "Vento", Math.round(w.wind) + " km/h"]] as const).map(([Mark,label,value]) =>
           <div key={label}><dt className="flex items-center gap-1 text-xs text-muted-foreground"><Mark size={14} />{label}</dt><dd className="mt-1 font-semibold">{value}</dd></div>)}
       </dl>
       <p className="mt-3 text-xs text-muted-foreground">Hora local {w.time.slice(11,16)} · Chuva em % indica a maior probabilidade do dia · <a className="underline" href="https://open-meteo.com/">Open-Meteo</a></p>
-      {details && <div className="mt-6">
-        <h3 className="font-semibold">Previsão de 5 dias</h3>
-        {w.days.map((d,i) => <div key={d.date} className="flex flex-wrap justify-between gap-2 border-b py-3 text-sm">
-          <span className="w-16 font-medium">{i === 0 ? "Hoje" : d.date.slice(5).split("-").reverse().join("/")}</span>
-          <span className="flex-1">{describe(d.code)}</span>
-          <span className="inline-flex items-center gap-1 text-muted-foreground"><CloudRain size={15} />{d.rain}%</span>
-          <span className="w-24 text-right">{Math.round(d.min)}° / {Math.round(d.max)}°</span>
-        </div>)}
-      </div>}
     </>}
-    {!details && <Link href="/weather" className="mt-5 inline-block text-sm font-semibold text-primary hover:underline">{state.city ? "Ver previsão e alterar cidade" : "Escolher cidade"} →</Link>}
+    <Link href="/weather" className="mt-5 inline-block text-sm font-semibold text-primary hover:underline">{state.city ? "Ver previsão e alterar cidade" : "Escolher cidade"} →</Link>
   </section>
 }
 
 export async function LookCard({ details = false }: { details?: boolean }) {
   const [closet, state] = await Promise.all([wardrobe(), getWeather()])
   const w = state.data
-  const wet = !!w && rainExpected(w.code, w.days[0].rain)
+  const hours = w ? points(w) : []
+  const wet = !!w && advice(hours,hours[0],rainExpected).wet
   const selected = w && !closet.failed ? suggest(closet.pieces, closet.categories, w.feels, wet) : []
   const items = await loadLook(selected, closet.categories)
   const empty = !closet.pieces.length
@@ -65,7 +59,7 @@ export async function LookCard({ details = false }: { details?: boolean }) {
         <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{items.length} {items.length === 1 ? "peça" : "peças"}</span>}
     </div>
     {details && w && <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      <MapPin size={16} />{w.city} · {describe(w.code,w.daylight)} · Chance máxima de precipitação hoje de {w.days[0].rain}%
+      <MapPin size={16} />{w.city} · {describe(w.code,w.daylight)} · Máxima de precipitação hoje · {percent(w.days[0].rain)}
     </p>}
     {!closet.failed && empty && <h3 className="mt-6 text-xl font-semibold">Comece pela primeira peça</h3>}
     <p className="mt-3 text-sm leading-6 text-muted-foreground">{message}</p>
@@ -74,6 +68,7 @@ export async function LookCard({ details = false }: { details?: boolean }) {
       {details && items.length > 0 && <p className="mt-5 text-sm text-muted-foreground">Selecione uma peça para abrir os detalhes. Peças sem limites térmicos podem aparecer em qualquer temperatura.</p>}
       <Link className={action} href={href}>{href === "/closet/new" ? <><Plus size={16} />Cadastrar peça</> : href === "/weather" ? "Consultar clima" : details ? "Abrir meu closet" : "Ver look completo"}</Link>
     </>}
+    {details && w && <Link href="/weather" className="ml-3 mt-4 inline-block text-sm font-medium text-primary hover:underline">Planejar outro dia →</Link>}
     {details && w && <p className="mt-4 text-xs text-muted-foreground">Dados de <a className="underline" href="https://open-meteo.com/">Open-Meteo</a> · {w.time.slice(11,16)} no horário local</p>}
   </section>
 }
