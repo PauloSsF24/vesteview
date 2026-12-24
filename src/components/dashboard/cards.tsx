@@ -1,3 +1,4 @@
+import { forOccasion, missingFor, type Occasion } from "@/lib/vesteview/occasions"
 import { degrees } from "@/lib/closet/gallery"
 import { points, advice, percent } from "@/lib/vesteview/planning"
 import Link from "next/link"
@@ -38,27 +39,30 @@ export function WeatherCard({ state }: { state: WeatherState }) {
   </section>
 }
 
-export async function LookCard({ details = false }: { details?: boolean }) {
-  const [closet, state] = await Promise.all([wardrobe(), getWeather()])
+export async function LookCard({ details = false, occasion }: { details?: boolean; occasion?: Occasion }) {
+  const [closet, state] = await Promise.all([occasion ? wardrobe(true) : wardrobe(), getWeather()])
   const w = state.data
   const hours = w ? points(w) : []
   const climate = w ? advice(hours,hours[0],rainExpected) : null
   const wet = climate?.wet ?? false
-  const ranked = w && climate && !closet.failed ? recommend(closet.pieces, closet.categories,
+  const candidates = forOccasion(closet.pieces, occasion)
+  const ranked = w && climate && !closet.failed ? recommend(candidates, closet.categories,
     {feels:w.feels,wet,low:climate.low,high:climate.high}) : []
   const selected = ranked.map(row => row.item)
-  const items = await loadLook(selected, closet.categories)
+  const loaded = await loadLook(selected, closet.categories)
+  const items = occasion && loaded?.some(item => !item.occasions.includes(occasion.name)) ? null : loaded
   const empty = !closet.pieces.length
   const message = closet.failed ? "Não foi possível consultar suas peças. Tente novamente em instantes."
     : empty ? "Adicione uma peça inteira ou uma parte de cima e uma de baixo para receber sua primeira combinação."
     : !w ? state.message
     : !items ? "Não foi possível conferir os detalhes das peças. Atualize a sugestão."
+    : !items.length && occasion ? missingFor(candidates, closet.categories, occasion.name)
     : !items.length ? "Ainda falta uma combinação compatível com a sensação térmica de hoje."
     : guidance(items,w.feels,wet)
-  const href = empty || (w && !items?.length) ? "/closet/new" : !w ? "/weather" : details ? "/closet" : "/outfits"
+  const href = occasion && w && !empty && !items?.length ? "/closet" : empty || (w && !items?.length) ? "/closet/new" : !w ? "/weather" : details ? "/closet" : "/outfits"
   return <section className={box}>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="flex items-center gap-2 text-lg font-semibold"><Sparkles className="text-primary" size={21} />Look do dia</h2>
+      <h2 className="flex items-center gap-2 text-lg font-semibold"><Sparkles className="text-primary" size={21} />{occasion ? "Look para " + occasion.name : "Look do dia"}</h2>
       {details || closet.failed || !items ? <Refresh /> : !!items.length &&
         <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">{items.length} {items.length === 1 ? "peça" : "peças"}</span>}
     </div>
@@ -69,10 +73,11 @@ export async function LookCard({ details = false }: { details?: boolean }) {
     <p className="mt-3 text-sm leading-6 text-muted-foreground">{message}</p>
     {!closet.failed && items && <>
       {items.length > 0 && <LookGallery items={items} large={details} />}
-      {items.length > 0 && <LookReasons pieces={items} reasons={ranked.map(row => row.reason)} />}
+      {items.length > 0 && <LookReasons pieces={items} reasons={ranked.map(row => occasion ? "Marcada para “" + occasion.name + "”. " + row.reason : row.reason)} />}
       {details && items.length > 0 && <p className="mt-5 text-sm text-muted-foreground">Selecione uma peça para ver os detalhes ou ajustar os limites de conforto.</p>}
       <Link className={action} href={href}>{href === "/closet/new" ? <><Plus size={16} />Cadastrar peça</> : href === "/weather" ? "Consultar clima" : details ? "Abrir meu closet" : "Ver look completo"}</Link>
     </>}
+    {occasion && <Link href="/outfits" scroll={false} className="ml-3 mt-4 inline-block text-sm font-medium text-primary hover:underline">Limpar ocasião</Link>}
     {details && w && <Link href="/weather" className="ml-3 mt-4 inline-block text-sm font-medium text-primary hover:underline">Planejar outro dia →</Link>}
     {details && w && <p className="mt-4 text-xs text-muted-foreground">Dados de <a className="underline" href="https://open-meteo.com/">Open-Meteo</a> · {w.time.slice(11,16)} no horário local</p>}
   </section>

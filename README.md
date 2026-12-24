@@ -326,3 +326,13 @@ A etapa 10.1 determina o formato do look e as peças com a maior pontuação cli
 - A classificação é uma estimativa visual. Uma paleta monocromática, por exemplo, pode reunir azul-claro e azul-marinho.
 
 Não requer migração nem dependências adicionais.
+
+## Etapa 10.3 — Sugestões por ocasião
+
+Em Sugestões de looks, a página consulta as ocasiões disponíveis no Supabase. A seleção fica na URL, por exemplo `/outfits?ocasiao=work`. O botão Limpar ocasião volta à sugestão geral. O Início e o Clima continuam independentes do filtro.
+
+A ocasião é um filtro obrigatório quando selecionada. A consulta considera as 1.000 peças mais recentes da conta. Cada peça, inclusive calçado e acessório, precisa estar vinculada à ocasião. Uma peça pode participar de várias ocasiões. A seleção respeita os limites térmicos, avalia o clima e usa a harmonia de cores no desempate.
+
+Se faltar uma parte de cima ou de baixo, edite as ocasiões no closet ou cadastre uma peça inteira. Se a base estiver disponível e os limites térmicos impedirem a combinação, confira a previsão. Uma opção inválida na URL exibe um aviso e a sugestão geral.
+
+A implementação utiliza as tabelas existentes occasions e clothing_occasions. Não requer migração.

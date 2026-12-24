@@ -1,9 +1,10 @@
+import type { TaggedPiece } from "./occasions"
 import { cache } from "react"
 import { connection } from "next/server"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { forecast, searchPlaces, type Forecast } from "./weather"
-import type { Piece, Category } from "./looks"
+import type { Category } from "./looks"
 
 export const session = cache(async () => {
   await connection()
@@ -31,17 +32,19 @@ export const getWeather = cache(async (): Promise<WeatherState> => {
   }
 })
 
-export const wardrobe = cache(async () => {
+export const wardrobe = cache(async (includeOccasions = false) => {
   const { db, id } = await session()
   const [clothes, categories, favorites, history] = await Promise.all([
-    db.from("clothing_items").select("id,name,category_id,color,fabric,min_temperature,max_temperature,rain_suitable", { count: "exact" })
+    db.from("clothing_items").select(includeOccasions
+      ? "id,name,category_id,color,fabric,min_temperature,max_temperature,rain_suitable,clothing_occasions(occasion_id)"
+      : "id,name,category_id,color,fabric,min_temperature,max_temperature,rain_suitable", { count: "exact" })
       .eq("user_id", id).order("created_at", { ascending: false }).order("id", { ascending:false }).limit(1000),
     db.from("categories").select("id,slot,slug"),
     db.from("favorites").select("*", { count: "exact", head: true }).eq("user_id", id),
     db.from("outfit_history").select("*", { count: "exact", head: true }).eq("user_id", id),
   ])
   return {
-    pieces: (clothes.data ?? []) as Piece[], categories: (categories.data ?? []) as Category[],
+    pieces: (clothes.data ?? []) as unknown as TaggedPiece[], categories: (categories.data ?? []) as Category[],
     failed: Boolean(clothes.error || categories.error),
     counts: [clothes.count, favorites.count, history.count],
   }
