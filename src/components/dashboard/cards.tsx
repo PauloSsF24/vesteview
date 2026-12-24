@@ -49,7 +49,7 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
   const wet = climate?.wet ?? false
   const candidates = forOccasion(closet.pieces, occasion)
   const conditions = w && climate && !closet.failed
-    ? {feels:w.feels,wet,low:climate.low,high:climate.high} : null
+    ? {feels:w.feels,wet,low:climate.low,high:climate.high,preferences:closet.preferences} : null
   const options = !conditions ? [] : details
     ? alternatives(candidates, closet.categories, conditions)
     : [recommend(candidates, closet.categories, conditions)]

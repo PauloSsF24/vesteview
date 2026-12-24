@@ -14,7 +14,7 @@ export async function planLooks(hours: Hour[]): Promise<Plan | null> {
   const chosen = new Map<string,Piece>()
   for (const h of hours) {
     const { wet,low,high } = advice(hours,h,rainExpected)
-    const ranked = recommend(closet.pieces,closet.categories,{feels:h.feels,wet,low,high})
+    const ranked = recommend(closet.pieces,closet.categories,{feels:h.feels,wet,low,high,preferences:closet.preferences})
     reasons[h.time] = ranked.map(row => row.reason)
     const items = ranked.map(row => row.item)
     byTime[h.time] = items.map(p => p.id)

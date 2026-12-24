@@ -1,18 +1,25 @@
+import { Suspense } from "react"
 import Link from "next/link"
-import { Settings } from "lucide-react"
-import { account } from "../account"
+import { session } from "@/lib/vesteview/data"
+import { decode } from "@/lib/vesteview/preferences"
+import { StyleForm } from "./style-form"
 
 export const metadata = { title: "Configurações" }
 
-export default async function Page() {
-  await account()
-  return (
-    <section className="rounded-3xl border bg-card p-7 sm:p-12">
-      <Settings size={32} className="mb-6 text-primary" />
-      <p className="text-sm font-medium text-muted-foreground">Em desenvolvimento</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight">Configurações</h1>
-      <p className="mt-3 text-muted-foreground">Aqui você poderá ajustar sua cidade e suas preferências de estilo.</p>
-      <Link href="/dashboard" className="mt-8 inline-block font-medium text-primary hover:underline">Voltar ao início</Link>
-    </section>
-  )
+async function Profile() {
+  const {db,id} = await session()
+  const {data,error} = await db.from("profiles").select("style_preferences").eq("id",id).single()
+  if (error || !data) return <p role="alert">Não foi possível carregar suas preferências. Atualize a página para tentar outra vez.</p>
+  const values = decode(data.style_preferences)
+  return <StyleForm key={id} initial={values} />
+}
+
+export default function Settings() {
+  return <div className="mx-auto max-w-4xl space-y-6">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-3xl font-semibold tracking-tight">Configurações</h1>
+      <Link href="/weather" className="text-sm font-medium text-primary hover:underline">Alterar cidade →</Link>
+    </div>
+    <Suspense fallback={<p role="status">Carregando preferências…</p>}><Profile /></Suspense>
+  </div>
 }

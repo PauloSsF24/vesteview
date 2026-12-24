@@ -346,3 +346,13 @@ A base de um look é uma peça inteira ou um par formado por parte de cima e par
 A comparação usa os identificadores das peças. Dois cadastros com fotos idênticas ainda contam como itens diferentes. É possível repetir sapatos, acessórios e casacos. Todos os itens continuam sujeitos à ocasião e aos limites térmicos na saída.
 
 Os detalhes das peças são consultados em conjunto. As setas mudam a opção localmente, com paleta, motivos e avisos próprios. Ao recarregar a página, a ocasião permanece na URL e a primeira sugestão volta a ser exibida. Nenhuma migração é necessária.
+
+## Etapa 10.5 — Meu estilo
+
+Em Configurações, escolha estilos, cores favoritas, cores a evitar, paleta e sensibilidade térmica. Salve para aplicar ao Início, às Sugestões de looks e ao planejamento em Clima. Restaurar padrão só tem efeito persistente após salvar.
+
+O perfil utiliza a coluna existente profiles.style_preferences (text[]) com entradas prefixadas por vv1:. A ação de servidor valida as escolhas e usa o ID da sessão. Preserva entradas externas ao formato reconhecido. A cidade permanece independente. A leitura de preferências indisponível no motor usa os padrões. Na tela de configuração, uma falha de leitura bloqueia a edição.
+
+A ocasião e os limites na saída continuam obrigatórios. Sinto mais frio reduz em 2 °C a estimativa usada para as peças sem limites e para decidir sobre casacos. Sinto mais calor soma 2 °C. A previsão exibida e os limites pessoais são verificados com valores reais da API.
+
+Em empate climático, a cor favorita vale 5 pontos, a paleta vale 2 e a afinidade com um ou mais estilos vale 3 no total. Uma cor a evitar recebe −10 no lugar desses pontos e ainda pode aparecer. A harmonia resolve novos empates. O motor estima estilo por categoria, nome, tecido e cor cadastrados. Os tons são aproximados por família de cor. Não há análise das fotos.

@@ -1,3 +1,4 @@
+import { preference, offset } from "./preferences"
 import { coordinate } from "./colors"
 
 export type Piece = {
@@ -5,8 +6,8 @@ export type Piece = {
   max_temperature: number | null; rain_suitable: boolean; color?: string | null; fabric?: string | null
 }
 export type Category = { id: string; slot: string; slug?: string }
-export type Conditions = { feels: number; wet: boolean; low?: number; high?: number }
-export type Score = { item: Piece; thermal: number; weather: number; total: number; reason: string }
+export type Conditions = { feels: number; wet: boolean; low?: number; high?: number; preferences?: string[] }
+export type Score = { item: Piece; personal?: number; thermal: number; weather: number; total: number; reason: string }
 
 function material(text?: string | null) {
   const value = (text ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
@@ -28,12 +29,16 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
   const slug = category.slug ?? ""
   const kind = material(item.fabric)
   const clothes = ["top","bottom","full_body","outerwear"].includes(category.slot)
+  const adjusted = feels + offset(context.preferences)
+  if (!explicit && clothes && adjusted !== feels && ((adjusted < 18) !== (feels < 18) || (adjusted >= 28) !== (feels >= 28))) {
+    reasons.push("A estimativa considera sua sensibilidade térmica.")
+  }
   if (explicit) {
     // Os dados pessoais de conforto substituem as estimativas por tecido e categoria.
     thermal = fitsLater ? 30 : 17
     reasons.push(fitsLater ? "A sensação prevista fica dentro dos limites cadastrados." :
       "Serve na saída, mas a previsão passa do limite de conforto mais tarde.")
-  } else if (clothes && feels >= 28) {
+  } else if (clothes && adjusted >= 28) {
     if (slug === "shorts" || slug === "skirt") {
       thermal += 8
       reasons.push("O corte mais aberto ganha preferência no calor.")
@@ -50,7 +55,7 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
       thermal -= kind === "warm" ? 14 : 8
       reasons.push("Esse tecido pode esquentar. Se preferir, procure uma opção mais leve.")
     }
-  } else if (clothes && feels < 18) {
+  } else if (clothes && adjusted < 18) {
     if (slug === "pants" || category.slot === "outerwear") {
       thermal += 7
       reasons.push("A categoria oferece mais cobertura para o frio.")
@@ -68,8 +73,10 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
   thermal = Math.max(0, Math.min(30,thermal))
   const weather = wet && item.rain_suitable ? 15 : 0
   if (weather) reasons.push("Você marcou a peça como adequada para chuva.")
+  const personal = context.preferences?.length ? preference(context.preferences,item,slug) : null
+  if (personal?.reason) reasons.push(personal.reason)
   if (!reasons.length) reasons.push("Completa a combinação e não tem restrição de temperatura cadastrada.")
-  return {item,thermal,weather,total:thermal+weather,reason:reasons.join(" ")}
+  return {item,...(personal ? {personal:personal.score} : {}),thermal,weather,total:thermal+weather,reason:reasons.join(" ")}
 }
 
 export function recommend(items: Piece[], categories: Category[], context: Conditions) {
@@ -77,7 +84,7 @@ export function recommend(items: Piece[], categories: Category[], context: Condi
   const ties = new Map<string,Score[]>()
   const best = new Map<string,Score>()
   const { feels, wet } = context
-  const cold = feels < 18
+  const cold = feels + offset(context.preferences) < 18
   const cooling = feels - (context.low ?? feels) >= 5 && (context.low ?? feels) < 18
   for (const item of items) {
     const category = catalog.get(item.category_id)
@@ -88,14 +95,16 @@ export function recommend(items: Piece[], categories: Category[], context: Condi
     if (!score) continue
     // Em empate, preserva a ordem por cadastro mais recente.
     const current = best.get(slot)
-    if (!current || score.total > current.total) {
+    if (!current || score.total > current.total ||
+      (score.total === current.total && (score.personal ?? 0) > (current.personal ?? 0))) {
       best.set(slot,score)
       ties.set(slot,[score])
-    } else if (score.total === current.total) ties.get(slot)?.push(score)
+    } else if (score.total === current.total && score.personal === current.personal) ties.get(slot)?.push(score)
   }
   const top = best.get("top"), bottom = best.get("bottom"), full = best.get("full_body")
   const slots: string[] = []
-  if (full && (!top || !bottom || full.total > (top.total + bottom.total) / 2)) slots.push("full_body")
+  if (full && (!top || !bottom || full.total > (top.total + bottom.total) / 2 ||
+      (full.total * 2 === top.total + bottom.total && (full.personal ?? 0) * 2 > (top.personal ?? 0) + (bottom.personal ?? 0)))) slots.push("full_body")
   else if (top && bottom) slots.push("top","bottom")
   else return []
   for (const slot of ["outerwear","footwear","accessory"]) {
