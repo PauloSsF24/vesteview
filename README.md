@@ -313,3 +313,16 @@ O Início, as Sugestões de looks e a página Clima explicam as escolhas em “P
 - Casacos entram no frio, em quedas de pelo menos 5 °C para menos de 18 °C ou, se adequados para chuva, com tempo chuvoso abaixo de 25 °C. Também respeitam os limites de saída.
 
 A consulta continua limitada às 1.000 peças mais recentes por usuário. Nenhuma migração de banco é necessária.
+
+## Etapa 10.2 — Harmonia de cores
+
+O Início, as Sugestões de looks e o Clima exibem uma paleta com os nomes das cores cadastradas. Abra “Por que este look?” para ler a explicação. As amostras são aproximações do texto cadastrado. As fotos continuam privadas e não são analisadas.
+
+A etapa 10.1 determina o formato do look e as peças com a maior pontuação climática em cada posição. Quando há empate, a harmonia das cores entra antes da ordem de cadastro. Comparamos pares de cores e usamos a média como referência de até 25 pontos. Como todas as opções têm o mesmo número de peças, ordenar pela soma produz a mesma classificação.
+
+- Mesma família cromática recebe 25 pontos, pares com neutros recebem 23, tons vizinhos recebem 22, complementares recebem 20 e demais contrastes recebem 15. São preferências de estilo ajustáveis no código.
+- Cores ausentes ou desconhecidas aparecem com ? e não somam pontos. Uma peça pode ser selecionada mesmo sem cor.
+- Para manter a previsão semanal rápida, o motor reúne opções equivalentes por família e conserva até 16 combinações parciais por rodada. Essa busca pode deixar de avaliar algumas combinações em closets grandes.
+- A classificação é uma estimativa visual. Uma paleta monocromática, por exemplo, pode reunir azul-claro e azul-marinho.
+
+Não requer migração nem dependências adicionais.

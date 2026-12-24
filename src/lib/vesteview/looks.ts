@@ -1,6 +1,8 @@
+import { coordinate } from "./colors"
+
 export type Piece = {
   id: string; name: string; category_id: string; min_temperature: number | null
-  max_temperature: number | null; rain_suitable: boolean; fabric?: string | null
+  max_temperature: number | null; rain_suitable: boolean; color?: string | null; fabric?: string | null
 }
 export type Category = { id: string; slot: string; slug?: string }
 export type Conditions = { feels: number; wet: boolean; low?: number; high?: number }
@@ -72,6 +74,7 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
 
 export function recommend(items: Piece[], categories: Category[], context: Conditions) {
   const catalog = new Map(categories.map(c => [c.id,c]))
+  const ties = new Map<string,Score[]>()
   const best = new Map<string,Score>()
   const { feels, wet } = context
   const cold = feels < 18
@@ -84,23 +87,24 @@ export function recommend(items: Piece[], categories: Category[], context: Condi
     const score = scorePiece(item,category,context)
     if (!score) continue
     // Em empate, preserva a ordem por cadastro mais recente.
-    if (score.total > (best.get(slot)?.total ?? -1)) best.set(slot,score)
+    const current = best.get(slot)
+    if (!current || score.total > current.total) {
+      best.set(slot,score)
+      ties.set(slot,[score])
+    } else if (score.total === current.total) ties.get(slot)?.push(score)
   }
   const top = best.get("top"), bottom = best.get("bottom"), full = best.get("full_body")
-  const chosen: Score[] = []
-  if (full && (!top || !bottom || full.total > (top.total + bottom.total) / 2)) chosen.push(full)
-  else if (top && bottom) chosen.push(top,bottom)
-  else return chosen
-  const coat = best.get("outerwear")
-  if (coat) {
-    const reason = !cold && cooling ? "Leve como camada extra para a queda de temperatura. " : ""
-    chosen.push({...coat,reason:reason + coat.reason})
+  const slots: string[] = []
+  if (full && (!top || !bottom || full.total > (top.total + bottom.total) / 2)) slots.push("full_body")
+  else if (top && bottom) slots.push("top","bottom")
+  else return []
+  for (const slot of ["outerwear","footwear","accessory"]) {
+    if (best.has(slot)) slots.push(slot)
   }
-  for (const slot of ["footwear","accessory"]) {
-    const pick = best.get(slot)
-    if (pick) chosen.push(pick)
-  }
-  return chosen
+  const chosen = coordinate(slots.map(slot => ties.get(slot) ?? []))
+  return chosen.map((row,i) => slots[i] === "outerwear" && !cold && cooling
+    ? {...row,reason:"Leve como camada extra para a queda de temperatura. " + row.reason}
+    : row)
 }
 
 export function suggest(items: Piece[], categories: Category[], feels: number, wet: boolean) {
