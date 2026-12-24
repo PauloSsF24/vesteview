@@ -1,3 +1,5 @@
+import { alternatives } from "@/lib/vesteview/alternatives"
+import { LookCarousel, type Slide } from "./look-carousel"
 import { forOccasion, missingFor, type Occasion } from "@/lib/vesteview/occasions"
 import { degrees } from "@/lib/closet/gallery"
 import { points, advice, percent } from "@/lib/vesteview/planning"
@@ -46,11 +48,30 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
   const climate = w ? advice(hours,hours[0],rainExpected) : null
   const wet = climate?.wet ?? false
   const candidates = forOccasion(closet.pieces, occasion)
-  const ranked = w && climate && !closet.failed ? recommend(candidates, closet.categories,
-    {feels:w.feels,wet,low:climate.low,high:climate.high}) : []
-  const selected = ranked.map(row => row.item)
-  const loaded = await loadLook(selected, closet.categories)
-  const items = occasion && loaded?.some(item => !item.occasions.includes(occasion.name)) ? null : loaded
+  const conditions = w && climate && !closet.failed
+    ? {feels:w.feels,wet,low:climate.low,high:climate.high} : null
+  const options = !conditions ? [] : details
+    ? alternatives(candidates, closet.categories, conditions)
+    : [recommend(candidates, closet.categories, conditions)]
+  const ranked = options[0] ?? []
+  const selected = new Map(options.flat().map(row => [row.item.id,row.item]))
+  const loaded = await loadLook([...selected.values()], closet.categories)
+  const valid = loaded && (!occasion || loaded.every(item => item.occasions.includes(occasion.name)))
+  const catalog = new Map((loaded ?? []).map(item => [item.id,item]))
+  const slides: Slide[] = []
+  if (valid && w) {
+    for (const rows of options) {
+      const pieces = rows.flatMap(row => catalog.get(row.item.id) ?? [])
+      if (!pieces.length || pieces.length !== rows.length) continue
+      slides.push({
+        items: pieces,
+        reasons: rows.map(row => occasion ? "Marcada para “" + occasion.name + "”. " + row.reason : row.reason),
+        message: guidance(pieces,w.feels,wet),
+      })
+    }
+  }
+  const items = valid ? slides[0]?.items ?? [] : null
+  const carouselKey = JSON.stringify([occasion?.id,slides.map(s => s.items.map(p => p.id))])
   const empty = !closet.pieces.length
   const message = closet.failed ? "Não foi possível consultar suas peças. Tente novamente em instantes."
     : empty ? "Adicione uma peça inteira ou uma parte de cima e uma de baixo para receber sua primeira combinação."
@@ -70,10 +91,14 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
       <MapPin size={16} />{w.city} · {describe(w.code,w.daylight)} · Máxima de precipitação hoje · {percent(w.days[0].rain)}
     </p>}
     {!closet.failed && empty && <h3 className="mt-6 text-xl font-semibold">Comece pela primeira peça</h3>}
-    <p className="mt-3 text-sm leading-6 text-muted-foreground">{message}</p>
+    {details && slides.length > 0
+      ? <LookCarousel key={carouselKey} slides={slides} />
+      : <p className="mt-3 text-sm leading-6 text-muted-foreground">{message}</p>}
     {!closet.failed && items && <>
-      {items.length > 0 && <LookGallery items={items} large={details} />}
-      {items.length > 0 && <LookReasons pieces={items} reasons={ranked.map(row => occasion ? "Marcada para “" + occasion.name + "”. " + row.reason : row.reason)} />}
+      {!details && items.length > 0 && <>
+        <LookGallery items={items} large={false} />
+        <LookReasons pieces={items} reasons={ranked.map(row => row.reason)} />
+      </>}
       {details && items.length > 0 && <p className="mt-5 text-sm text-muted-foreground">Selecione uma peça para ver os detalhes ou ajustar os limites de conforto.</p>}
       <Link className={action} href={href}>{href === "/closet/new" ? <><Plus size={16} />Cadastrar peça</> : href === "/weather" ? "Consultar clima" : details ? "Abrir meu closet" : "Ver look completo"}</Link>
     </>}

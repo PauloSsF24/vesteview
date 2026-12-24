@@ -336,3 +336,13 @@ A ocasião é um filtro obrigatório quando selecionada. A consulta considera as
 Se faltar uma parte de cima ou de baixo, edite as ocasiões no closet ou cadastre uma peça inteira. Se a base estiver disponível e os limites térmicos impedirem a combinação, confira a previsão. Uma opção inválida na URL exibe um aviso e a sugestão geral.
 
 A implementação utiliza as tabelas existentes occasions e clothing_occasions. Não requer migração.
+
+## Etapa 10.4 — Múltiplas sugestões
+
+Em Sugestões de looks, o carrossel apresenta até três opções para a ocasião e a previsão atuais. A primeira usa a recomendação da etapa 10.3. O Início e o Clima mantêm uma sugestão por vez.
+
+A base de um look é uma peça inteira ou um par formado por parte de cima e parte de baixo. Para gerar alternativas, o motor exclui pelo menos uma peça principal de cada base já apresentada e testa também uma seleção sem nenhuma das peças principais anteriores. Ele compara as candidatas pela média da pontuação climática da base e prefere maior variedade em empates. A harmonia de cores continua sendo avaliada em cada chamada do motor. A busca é limitada e não ordena todas as combinações possíveis.
+
+A comparação usa os identificadores das peças. Dois cadastros com fotos idênticas ainda contam como itens diferentes. É possível repetir sapatos, acessórios e casacos. Todos os itens continuam sujeitos à ocasião e aos limites térmicos na saída.
+
+Os detalhes das peças são consultados em conjunto. As setas mudam a opção localmente, com paleta, motivos e avisos próprios. Ao recarregar a página, a ocasião permanece na URL e a primeira sugestão volta a ser exibida. Nenhuma migração é necessária.
