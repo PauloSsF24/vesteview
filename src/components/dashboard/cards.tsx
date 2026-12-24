@@ -1,3 +1,6 @@
+import { favoriteIndex } from "@/lib/vesteview/favorites"
+import { keyOf } from "@/lib/vesteview/favorite-key"
+import { FavoriteButton } from "./favorite-button"
 import { alternatives } from "@/lib/vesteview/alternatives"
 import { LookCarousel, type Slide } from "./look-carousel"
 import { forOccasion, missingFor, type Occasion } from "@/lib/vesteview/occasions"
@@ -55,7 +58,10 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
     : [recommend(candidates, closet.categories, conditions)]
   const ranked = options[0] ?? []
   const selected = new Map(options.flat().map(row => [row.item.id,row.item]))
-  const loaded = await loadLook([...selected.values()], closet.categories)
+  const [loaded,index] = await Promise.all([
+    loadLook([...selected.values()], closet.categories),
+    selected.size ? favoriteIndex() : null,
+  ])
   const valid = loaded && (!occasion || loaded.every(item => item.occasions.includes(occasion.name)))
   const catalog = new Map((loaded ?? []).map(item => [item.id,item]))
   const slides: Slide[] = []
@@ -65,6 +71,9 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
       if (!pieces.length || pieces.length !== rows.length) continue
       slides.push({
         items: pieces,
+        favorite: index ? index.get(keyOf(pieces.map(p=>p.id))) ?? null : undefined,
+        occasion: occasion?.id,
+        label: occasion ? "Look para " + occasion.name : "Meu look",
         reasons: rows.map(row => occasion ? "Marcada para “" + occasion.name + "”. " + row.reason : row.reason),
         message: guidance(pieces,w.feels,wet),
       })
@@ -97,6 +106,7 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
     {!closet.failed && items && <>
       {!details && items.length > 0 && <>
         <LookGallery items={items} large={false} />
+        <FavoriteButton key={keyOf(items.map(p=>p.id))} ids={items.map(p=>p.id)} favorite={slides[0]?.favorite} />
         <LookReasons pieces={items} reasons={ranked.map(row => row.reason)} />
       </>}
       {details && items.length > 0 && <p className="mt-5 text-sm text-muted-foreground">Selecione uma peça para ver os detalhes ou ajustar os limites de conforto.</p>}

@@ -1,10 +1,12 @@
+import { favoriteIndex } from "./favorites"
+import { keyOf, type Favorite } from "./favorite-key"
 import { wardrobe } from "./data"
 import { recommend, rainExpected, type Piece } from "./looks"
 import { loadLook, type LookItem } from "./look-selection"
 import { advice } from "./planning"
 import type { Hour } from "./weather"
 
-export type Plan = { reasons: Record<string,string[]>; byTime: Record<string,string[]>; catalog: Record<string,LookItem>; empty: boolean }
+export type Plan = { favorites: Record<string,Favorite> | null; reasons: Record<string,string[]>; byTime: Record<string,string[]>; catalog: Record<string,LookItem>; empty: boolean }
 
 export async function planLooks(hours: Hour[]): Promise<Plan | null> {
   const closet = await wardrobe()
@@ -27,5 +29,14 @@ export async function planLooks(hours: Hour[]): Promise<Plan | null> {
     if (!result) return null
     for (const item of result) catalog[item.id] = item
   }
-  return { reasons, byTime, catalog, empty:!closet.pieces.length }
+  const index = await favoriteIndex()
+  const favorites: Record<string,Favorite> | null = index ? {} : null
+  if (index && favorites) {
+    for (const ids of Object.values(byTime)) {
+      const key = keyOf(ids)
+      const found = index.get(key)
+      if (found) favorites[key] = found
+    }
+  }
+  return { favorites, reasons, byTime, catalog, empty:!closet.pieces.length }
 }

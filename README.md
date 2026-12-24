@@ -356,3 +356,11 @@ O perfil utiliza a coluna existente profiles.style_preferences (text[]) com entr
 A ocasião e os limites na saída continuam obrigatórios. Sinto mais frio reduz em 2 °C a estimativa usada para as peças sem limites e para decidir sobre casacos. Sinto mais calor soma 2 °C. A previsão exibida e os limites pessoais são verificados com valores reais da API.
 
 Em empate climático, a cor favorita vale 5 pontos, a paleta vale 2 e a afinidade com um ou mais estilos vale 3 no total. Uma cor a evitar recebe −10 no lugar desses pontos e ainda pode aparecer. A harmonia resolve novos empates. O motor estima estilo por categoria, nome, tecido e cor cadastrados. Os tons são aproximados por família de cor. Não há análise das fotos.
+
+## Etapa 11 — Favoritos
+
+Execute a migração 202612240001_vesteview_favorites.sql no Supabase antes de salvar o primeiro look. Ela instala public.vv_save_favorite com permissões de quem chama e utiliza as políticas de acesso existentes. A gravação é transacional e serializada por usuário. A função compara os IDs das peças independentemente da ordem, do nome e da ocasião. Repetir a mesma combinação mantém o primeiro nome.
+
+Use Favoritar look no Início, nas Sugestões ou no Clima. O coração preenchido abre uma confirmação de remoção. A página /favorites apresenta oito looks por página, em ordem de salvamento mais recente, com paleta e detalhes das peças. O contador do Início acompanha as mudanças.
+
+Desfavoritar remove somente o vínculo na tabela favorites. As roupas e o histórico são preservados. As fotos e os dados refletem o closet atual. Ao excluir uma roupa, ela sai das combinações que a utilizavam. Looks sem a base necessária ficam identificados como incompletos.

@@ -1,5 +1,7 @@
 "use client"
 
+import { keyOf } from "@/lib/vesteview/favorite-key"
+import { FavoriteButton } from "@/components/dashboard/favorite-button"
 import Link from "next/link"
 import { useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, Droplets, MapPin, Moon, Shirt, Snowflake, Sparkles, Sun, Sunrise, Sunset, Wind } from "lucide-react"
@@ -62,6 +64,8 @@ export function Planner({ weather:w, plan }: { weather: Forecast; plan: Plan | n
   const visible = today ? hours.slice(0,24) : hours.filter(hour => hour.time.startsWith(date))
   const tips = advice(hours,h,rainExpected)
   const pieces = plan ? (plan.byTime[h.time] ?? []).map(id => plan.catalog[id]) : []
+  const ids = pieces.map(piece=>piece.id)
+  const signature = keyOf(ids)
   const marked = pieces.filter(item => item.rain_suitable).length
   function choose(value: string) {
     setSelected(value)
@@ -141,6 +145,9 @@ export function Planner({ weather:w, plan }: { weather: Forecast; plan: Plan | n
       {!plan ? <p role="alert" className="mt-4">Não foi possível consultar o closet. Atualize a página para tentar novamente.</p> :
         pieces.length ? <LookGallery items={pieces} large /> :
         <p className="mt-4 text-sm">{plan.empty ? "Cadastre sua primeira peça para começar." : "Falta uma combinação compatível com a sensação térmica desse horário."}</p>}
+      {plan && pieces.length > 0 && <FavoriteButton key={signature + h.time} ids={ids}
+        favorite={plan.favorites ? plan.favorites[signature] ?? null : undefined}
+        label={"Look de " + localDate(h.time) + " às " + h.time.slice(11,16)} />}
       {plan && pieces.length > 0 && <LookReasons pieces={pieces} reasons={plan.reasons[h.time] ?? []} />}
       <Link className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={plan && !pieces.length ? "/closet/new" : "/closet"}>
         <Shirt size={17} />{plan && !pieces.length ? "Cadastrar peça" : "Abrir meu closet"}

@@ -1,9 +1,9 @@
 import { palette, tone } from "@/lib/vesteview/colors"
 import { ChevronDown, Lightbulb } from "lucide-react"
 
-type Props = { pieces: { id: string; name: string; color: string | null }[]; reasons: string[] }
+type Props = { pieces: { id: string; name: string; color: string | null }[]; reasons: string[]; paletteOnly?: boolean }
 
-export function LookReasons({ pieces, reasons }: Props) {
+export function LookReasons({ pieces, reasons, paletteOnly }: Props) {
   const colors = palette(pieces)
   const names = [...new Set(pieces.map(p => p.color?.trim() || "Sem cor"))]
   return <>
@@ -18,7 +18,7 @@ export function LookReasons({ pieces, reasons }: Props) {
         </span>
       })}
     </div>
-    <details className="group mt-4 rounded-2xl border bg-muted/40">
+    {!paletteOnly && <details className="group mt-4 rounded-2xl border bg-muted/40">
     <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
       <Lightbulb size={17} className="shrink-0 text-primary" />
       Por que este look?
@@ -38,6 +38,6 @@ export function LookReasons({ pieces, reasons }: Props) {
     <p className="px-4 pb-4 text-xs leading-5 text-muted-foreground">
       Sem limites de conforto, o VesteView estima a preferência pelo tecido e pela categoria. Para personalizar, edite a peça no closet.
     </p>
-  </details>
+  </details>}
   </>
 }

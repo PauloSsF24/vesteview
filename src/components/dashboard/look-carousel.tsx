@@ -1,12 +1,14 @@
 "use client"
 
+import { FavoriteButton } from "./favorite-button"
+import type { Favorite } from "@/lib/vesteview/favorite-key"
 import { useState } from "react"
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react"
 import type { LookItem } from "@/lib/vesteview/look-selection"
 import { LookGallery } from "./look-gallery"
 import { LookReasons } from "./look-reasons"
 
-export type Slide = { items: LookItem[]; reasons: string[]; message: string }
+export type Slide = { favorite?: Favorite | null; occasion?: string; label:string; items: LookItem[]; reasons: string[]; message: string }
 
 const arrow = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border bg-card hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
 
@@ -40,6 +42,7 @@ export function LookCarousel({ slides }: { slides: Slide[] }) {
     <div key={index}>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">{slide.message}</p>
       <LookGallery items={slide.items} large />
+      <FavoriteButton ids={slide.items.map(p=>p.id)} favorite={slide.favorite} label={slide.label} occasion={slide.occasion} />
       <LookReasons pieces={slide.items} reasons={slide.reasons} />
     </div>
   </div>
