@@ -145,7 +145,7 @@ export function Planner({ weather:w, plan }: { weather: Forecast; plan: Plan | n
       {!plan ? <p role="alert" className="mt-4">Não foi possível consultar o closet. Atualize a página para tentar novamente.</p> :
         pieces.length ? <LookGallery items={pieces} large /> :
         <p className="mt-4 text-sm">{plan.empty ? "Cadastre sua primeira peça para começar." : "Falta uma combinação compatível com a sensação térmica desse horário."}</p>}
-      {plan && pieces.length > 0 && <FavoriteButton key={signature + h.time} ids={ids}
+      {plan && pieces.length > 0 && <FavoriteButton allowWear={now} key={signature + h.time} ids={ids}
         favorite={plan.favorites ? plan.favorites[signature] ?? null : undefined}
         label={"Look de " + localDate(h.time) + " às " + h.time.slice(11,16)} />}
       {plan && pieces.length > 0 && <LookReasons pieces={pieces} reasons={plan.reasons[h.time] ?? []} />}

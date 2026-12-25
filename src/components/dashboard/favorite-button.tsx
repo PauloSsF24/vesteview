@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useRef, useState, useTransition } from "react"
+import { WearButton } from "./wear-button"
 import { Heart } from "lucide-react"
 import { toast } from "sonner"
 import { saveFavorite, removeFavorite } from "@/app/(private)/favorites/actions"
@@ -10,18 +11,26 @@ type Props = {
   ids:string[]
   favorite:Favorite | null | undefined
   occasion?:string
+  allowWear?:boolean
   label?:string
 }
 
-export function FavoriteButton({ids,favorite,occasion,label="Meu look"}:Props) {
+export function FavoriteButton({allowWear=true,...props}:Props) {
+  return <div className="mt-4 flex flex-wrap items-center gap-2">
+    <FavoriteToggle {...props} />
+    {allowWear && <WearButton ids={props.ids} name={props.favorite?.name || props.label || "Meu look"} occasion={props.occasion}/>}
+  </div>
+}
+
+function FavoriteToggle({ids,favorite,occasion,label="Meu look"}:Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useId()
   const [pending,start] = useTransition()
   const [error,setError] = useState("")
   const [name,setName] = useState(label.slice(0,80))
-  if (favorite === undefined) return <p className="mt-4 text-sm text-muted-foreground">Favoritos indisponíveis. Atualize a página.</p>
+  if (favorite === undefined) return <p className="text-sm text-muted-foreground">Favoritos indisponíveis. Atualize a página.</p>
   const action = favorite ? "Remover dos favoritos" : "Salvar nos favoritos"
-  return <div className="mt-4">
+  return <div>
     <button type="button" aria-label={favorite ? action+" · "+favorite.name : action} aria-haspopup="dialog"
       onClick={() => {setName(label.slice(0,80));setError("");dialog.current?.showModal()}}
       className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary">

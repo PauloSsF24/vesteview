@@ -55,7 +55,7 @@ async function Collection({searchParams}:Props) {
             <LookGallery items={pieces} large={false} />
             <LookReasons pieces={pieces} reasons={[]} paletteOnly />
           </>}
-          <FavoriteButton favorite={entry} ids={entry.ids} />
+          <FavoriteButton allowWear={!incomplete && pieces.length === entry.ids.length} favorite={entry} ids={entry.ids} />
         </article>
       })}
     </div>
