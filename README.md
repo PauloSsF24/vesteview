@@ -364,3 +364,9 @@ Execute a migração 202612240001_vesteview_favorites.sql no Supabase antes de s
 Use Favoritar look no Início, nas Sugestões ou no Clima. O coração preenchido abre uma confirmação de remoção. A página /favorites apresenta oito looks por página, em ordem de salvamento mais recente, com paleta e detalhes das peças. O contador do Início acompanha as mudanças.
 
 Desfavoritar remove somente o vínculo na tabela favorites. As roupas e o histórico são preservados. As fotos e os dados refletem o closet atual. Ao excluir uma roupa, ela sai das combinações que a utilizavam. Looks sem a base necessária ficam identificados como incompletos.
+
+## Etapa 12.1 — Registro de uso
+
+Aplique a migração `202612250001_vesteview_wear.sql` após a de favoritos. A função `vv_record_wear` usa a sessão autenticada e as políticas RLS existentes. Cada conta pode registrar uma combinação de IDs uma vez por dia de Brasília. Os nomes do look e das peças ficam guardados como estavam no registro. Dados antigos sem IDs permanecem fora da deduplicação. Datas anteriores usam meio-dia local como referência técnica.
+
+Use **Vou usar este look** no Início, em Sugestões, nos Favoritos completos ou no Clima em **agora**. O registro independe de favoritar. O Início exibe o total e o Histórico mostra os 10 usos mais recentes. Esta etapa ainda não inclui calendário nem exclusão de usos.
