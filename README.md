@@ -378,3 +378,11 @@ A página /history usa a migração da etapa 12.1 e os favoritos da etapa 11. O 
 O histórico usa seis registros por página. A consulta lê as ocorrências do período em lotes de 200 para calcular os totais no servidor. A busca ignora maiúsculas e acentos e considera os nomes salvos na data do uso. As fotos e os detalhes são os atuais. Registros sem IDs não contam como peças distintas. Apenas combinações completas disponíveis podem ser favoritadas.
 
 Excluir um uso apaga somente a linha de outfit_history da conta autenticada. A ação é definitiva e atualiza o contador no Início.
+
+## Etapa 12.3 — Rotação de looks
+
+Início, Sugestões e Clima usam o último dia de uso de cada peça da conta autenticada. O servidor lê datas e IDs em lotes de 200, uma vez por requisição. Se a consulta falhar, a seleção segue sem o histórico. Dados antigos sem IDs continuam fora da rotação. Registrar ou excluir um uso atualiza as três telas e o Histórico.
+
+O filtro de ocasião e os limites térmicos permanecem obrigatórios. Entre opções com a mesma pontuação de clima, a rotação soma pontos às preferências antes da harmonia das cores. Uso na data de referência vale −6, no dia anterior −4, há 2 ou 3 dias −2 e há 4 a 6 dias −1. De 7 a 13 dias o ajuste é zero, de 14 a 29 dias +1 e a partir de 30 dias +1,5. Peças sem uso registrado recebem +2 quando há histórico identificável. Calçados e acessórios recebem 25% desses ajustes.
+
+Se a combinação completa apareceu nos últimos sete dias, o motor testa uma exclusão por posição. Prefere trocar as peças principais, preserva a pontuação climática e não aumenta a quantidade de cores marcadas para evitar. É uma busca limitada, portanto pode haver repetição. O histórico não bloqueia peças. As explicações mostram as datas registradas ou a ausência de uso. A referência é o dia de Brasília, avançando até a data escolhida em previsões futuras.
