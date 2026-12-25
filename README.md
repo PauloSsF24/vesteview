@@ -370,3 +370,11 @@ Desfavoritar remove somente o vínculo na tabela favorites. As roupas e o histó
 Aplique a migração `202612250001_vesteview_wear.sql` após a de favoritos. A função `vv_record_wear` usa a sessão autenticada e as políticas RLS existentes. Cada conta pode registrar uma combinação de IDs uma vez por dia de Brasília. Os nomes do look e das peças ficam guardados como estavam no registro. Dados antigos sem IDs permanecem fora da deduplicação. Datas anteriores usam meio-dia local como referência técnica.
 
 Use **Vou usar este look** no Início, em Sugestões, nos Favoritos completos ou no Clima em **agora**. O registro independe de favoritar. O Início exibe o total e o Histórico mostra os 10 usos mais recentes. Esta etapa ainda não inclui calendário nem exclusão de usos.
+
+## Etapa 12.2 — Histórico completo
+
+A página /history usa a migração da etapa 12.1 e os favoritos da etapa 11. O período padrão é o mês atual em Brasília. As setas trocam o mês. Quando há um intervalo explícito ou todo o histórico está selecionado, as setas mudam apenas a página do calendário. A seleção de um dia restringe a lista, mantendo os totais do período e da busca.
+
+O histórico usa seis registros por página. A consulta lê as ocorrências do período em lotes de 200 para calcular os totais no servidor. A busca ignora maiúsculas e acentos e considera os nomes salvos na data do uso. As fotos e os detalhes são os atuais. Registros sem IDs não contam como peças distintas. Apenas combinações completas disponíveis podem ser favoritadas.
+
+Excluir um uso apaga somente a linha de outfit_history da conta autenticada. A ação é definitiva e atualiza o contador no Início.
