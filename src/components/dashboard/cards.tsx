@@ -1,3 +1,4 @@
+import { rotationData } from "@/lib/vesteview/rotation-data"
 import { favoriteIndex } from "@/lib/vesteview/favorites"
 import { keyOf } from "@/lib/vesteview/favorite-key"
 import { FavoriteButton } from "./favorite-button"
@@ -45,14 +46,14 @@ export function WeatherCard({ state }: { state: WeatherState }) {
 }
 
 export async function LookCard({ details = false, occasion }: { details?: boolean; occasion?: Occasion }) {
-  const [closet, state] = await Promise.all([occasion ? wardrobe(true) : wardrobe(), getWeather()])
+  const [closet, state, rotation] = await Promise.all([occasion ? wardrobe(true) : wardrobe(), getWeather(), rotationData()])
   const w = state.data
   const hours = w ? points(w) : []
   const climate = w ? advice(hours,hours[0],rainExpected) : null
   const wet = climate?.wet ?? false
   const candidates = forOccasion(closet.pieces, occasion)
   const conditions = w && climate && !closet.failed
-    ? {feels:w.feels,wet,low:climate.low,high:climate.high,preferences:closet.preferences} : null
+    ? {feels:w.feels,wet,low:climate.low,high:climate.high,preferences:closet.preferences,rotation} : null
   const options = !conditions ? [] : details
     ? alternatives(candidates, closet.categories, conditions)
     : [recommend(candidates, closet.categories, conditions)]

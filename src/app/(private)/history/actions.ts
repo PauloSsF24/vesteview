@@ -13,6 +13,8 @@ export async function recordWear(ids:string[],name:string,day:string,occasion:st
   })
   if (error || (data !== "saved" && data !== "duplicate")) return "failed"
   revalidatePath("/dashboard")
+  revalidatePath("/outfits")
+  revalidatePath("/weather")
   revalidatePath("/history")
   return data === "saved" ? "saved" : "duplicate"
 }
@@ -25,5 +27,7 @@ export async function removeWear(entryId:string) {
   if (error || data?.id !== entryId) return false
   revalidatePath("/history")
   revalidatePath("/dashboard")
+  revalidatePath("/outfits")
+  revalidatePath("/weather")
   return true
 }
