@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { session } from "@/lib/vesteview/data"
-import { validLook } from "@/lib/vesteview/favorite-key"
+import { uuid, validLook } from "@/lib/vesteview/favorite-key"
 import { validDay } from "@/lib/vesteview/wear-day"
 
 export async function recordWear(ids:string[],name:string,day:string,occasion:string|null) {
@@ -15,4 +15,15 @@ export async function recordWear(ids:string[],name:string,day:string,occasion:st
   revalidatePath("/dashboard")
   revalidatePath("/history")
   return data === "saved" ? "saved" : "duplicate"
+}
+
+export async function removeWear(entryId:string) {
+  if (!uuid(entryId)) return false
+  const {db,id} = await session()
+  const {data,error} = await db.from("outfit_history").delete()
+    .eq("user_id",id).eq("id",entryId).select("id").maybeSingle()
+  if (error || data?.id !== entryId) return false
+  revalidatePath("/history")
+  revalidatePath("/dashboard")
+  return true
 }

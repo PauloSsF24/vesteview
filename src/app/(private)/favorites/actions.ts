@@ -5,7 +5,7 @@ import { session } from "@/lib/vesteview/data"
 import { uuid, validLook } from "@/lib/vesteview/favorite-key"
 
 function refresh() {
-  for (const path of ["/favorites","/dashboard","/outfits","/weather"]) revalidatePath(path)
+  for (const path of ["/history","/favorites","/dashboard","/outfits","/weather"]) revalidatePath(path)
 }
 
 export async function saveFavorite(ids:string[],name:string,occasion:string|null) {
