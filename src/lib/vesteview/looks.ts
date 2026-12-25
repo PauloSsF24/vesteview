@@ -1,3 +1,4 @@
+import { rotationWeight, signature, type Rotation } from "./rotation"
 import { preference, offset } from "./preferences"
 import { coordinate } from "./colors"
 
@@ -6,8 +7,8 @@ export type Piece = {
   max_temperature: number | null; rain_suitable: boolean; color?: string | null; fabric?: string | null
 }
 export type Category = { id: string; slot: string; slug?: string }
-export type Conditions = { feels: number; wet: boolean; low?: number; high?: number; preferences?: string[] }
-export type Score = { item: Piece; personal?: number; thermal: number; weather: number; total: number; reason: string }
+export type Conditions = { feels: number; wet: boolean; low?: number; high?: number; preferences?: string[]; rotation?: Rotation }
+export type Score = { item: Piece; avoided?: boolean; personal?: number; thermal: number; weather: number; total: number; reason: string }
 
 function material(text?: string | null) {
   const value = (text ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
@@ -79,7 +80,7 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
   return {item,...(personal ? {personal:personal.score} : {}),thermal,weather,total:thermal+weather,reason:reasons.join(" ")}
 }
 
-export function recommend(items: Piece[], categories: Category[], context: Conditions) {
+function choose(items: Piece[], categories: Category[], context: Conditions) {
   const catalog = new Map(categories.map(c => [c.id,c]))
   const ties = new Map<string,Score[]>()
   const best = new Map<string,Score>()
@@ -91,8 +92,11 @@ export function recommend(items: Piece[], categories: Category[], context: Condi
     if (!category) continue
     const slot = category.slot
     if (slot === "outerwear" && !cold && !cooling && !(wet && item.rain_suitable && feels < 25)) continue
-    const score = scorePiece(item,category,context)
-    if (!score) continue
+    const base = scorePiece(item,category,context)
+    if (!base) continue
+    const adjustment = context.rotation && rotationWeight(context.rotation,item.id,slot)
+    const score = adjustment ? {...base,avoided:base.personal===-10,personal:(base.personal ?? 0)+adjustment.points,
+      reason:base.reason+" "+adjustment.reason} : base
     // Em empate, preserva a ordem por cadastro mais recente.
     const current = best.get(slot)
     if (!current || score.total > current.total ||
@@ -114,6 +118,51 @@ export function recommend(items: Piece[], categories: Category[], context: Condi
   return chosen.map((row,i) => slots[i] === "outerwear" && !cold && cooling
     ? {...row,reason:"Leve como camada extra para a queda de temperatura. " + row.reason}
     : row)
+}
+
+// Uma combinação recente pode ceder lugar a outra de conforto equivalente.
+// Testa uma troca por posição e mantém todas as categorias complementares.
+export function recommend(items: Piece[], categories: Category[], context: Conditions): Score[] {
+  const first=choose(items,categories,context)
+  const history=context.rotation
+  if (!first.length || !history?.outfits.size) return first
+  const recent=(look:Score[])=>{
+    const last=history.outfits.get(signature(look.map(r=>r.item.id)))
+    return last!==undefined && history.day-last<7
+  }
+  if (!recent(first)) return first
+  const catalog=new Map(categories.map(c=>[c.id,c.slot]))
+  const slot=(row:Score)=>catalog.get(row.item.category_id) ?? ""
+  const core=(row:Score)=>["top","bottom","full_body"].includes(slot(row))
+  const comfort=(look:Score[])=>{
+    const main=look.filter(core)
+    return main.reduce((n,r)=>n+r.total,0)/main.length
+  }
+  const extras=(look:Score[])=>look.filter(r=>!core(r)).map(r=>slot(r)+"="+r.total).join(",")
+  const avoided=(look:Score[])=>look.filter(r=>r.avoided).length
+  const originalAvoided=avoided(first)
+  const originalComfort=comfort(first)
+  const originalExtras=extras(first)
+  let best=first
+  let bestValue=-Infinity
+  let changedCore=false
+  for (const old of first) {
+    const candidate=choose(items.filter(p=>p.id!==old.item.id),categories,context)
+    if (!candidate.length || recent(candidate) || comfort(candidate)!==originalComfort ||
+        extras(candidate)!==originalExtras || avoided(candidate)>originalAvoided) continue
+    const main=candidate.filter(core)
+    const value=main.reduce((sum,r)=>sum+(r.personal ?? 0),0)/main.length+
+      candidate.filter(r=>!core(r)).reduce((sum,r)=>sum+(r.personal ?? 0),0)
+    const changesMain=core(old)
+    if ((changesMain && !changedCore) || (changesMain===changedCore && value>bestValue)) {
+      changedCore=changesMain
+      best=candidate
+      bestValue=value
+    }
+  }
+  const note=best===first ? "Esta combinação já apareceu nos últimos 7 dias." :
+    "A combinação variou para evitar repetir um look dos últimos 7 dias com o mesmo conforto previsto."
+  return best.map((row,i)=>i===0 ? {...row,reason:row.reason+" "+note} : row)
 }
 
 export function suggest(items: Piece[], categories: Category[], feels: number, wet: boolean) {

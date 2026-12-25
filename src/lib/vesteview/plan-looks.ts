@@ -1,3 +1,5 @@
+import { rotationData } from "./rotation-data"
+import { forDay } from "./rotation"
 import { favoriteIndex } from "./favorites"
 import { keyOf, type Favorite } from "./favorite-key"
 import { wardrobe } from "./data"
@@ -9,14 +11,14 @@ import type { Hour } from "./weather"
 export type Plan = { favorites: Record<string,Favorite> | null; reasons: Record<string,string[]>; byTime: Record<string,string[]>; catalog: Record<string,LookItem>; empty: boolean }
 
 export async function planLooks(hours: Hour[]): Promise<Plan | null> {
-  const closet = await wardrobe()
+  const [closet,history] = await Promise.all([wardrobe(),rotationData()])
   if (closet.failed) return null
   const byTime: Record<string,string[]> = {}
   const reasons: Record<string,string[]> = {}
   const chosen = new Map<string,Piece>()
   for (const h of hours) {
     const { wet,low,high } = advice(hours,h,rainExpected)
-    const ranked = recommend(closet.pieces,closet.categories,{feels:h.feels,wet,low,high,preferences:closet.preferences})
+    const ranked = recommend(closet.pieces,closet.categories,{feels:h.feels,wet,low,high,preferences:closet.preferences,rotation:forDay(history,h.time)})
     reasons[h.time] = ranked.map(row => row.reason)
     const items = ranked.map(row => row.item)
     byTime[h.time] = items.map(p => p.id)
