@@ -396,3 +396,11 @@ Início, Sugestões e Clima consultam a previsão horária numa janela de até s
 - A partir de 35°C de sensação prevista há um aviso de calor intenso, inclusive se o pico vier depois da saída.
 - Os códigos de chuva e a probabilidade horária acionam o critério de chuva. Uma peça marcada recebe 9 pontos com código de chuva e probabilidade abaixo de 50% ou ausente, 15 a partir de 50% e 19 a partir de 70% ou com trovoadas. A chance máxima diária é apenas informativa.
 - Esses limites são escolhas de produto para orientar o vestuário. A disponibilidade de peças, os limites pessoais e a ocasião podem impedir que um casaco apareça mesmo quando o aviso recomenda levar um.
+
+## Etapa 12.5 — Conforto ao longo do dia
+
+A previsão disponível nas seis horas a partir da saída orienta a escolha da parte de cima, parte de baixo e peça inteira. Para peças sem limites térmicos, 40% da estimativa de conforto vêm da saída, 35% da média das pontuações por horário e 25% dos extremos relevantes. Quando há frio e calor, os extremos dividem esse peso. Os critérios de chuva e rotação continuam ativos. A previsão não se estende além dos horários disponíveis.
+
+A faixa de temperatura definida no closet tem prioridade sobre estimativas. Uma peça incompatível na saída fica de fora. Entre peças da mesma função, o motor prioriza as que atravessam o período sem violar limites cadastrados. Se faltar uma opção assim, pode sugerir uma que serve na saída e avisar em “Por que este look?” sobre o desconforto posterior.
+
+Uma camada para frio ou vento é avaliada nos horários em que será necessária. Se a necessidade começar depois da saída, a galeria distingue “Usar na saída” de “Levar” e mostra o primeiro horário previsto. A camada permanece parte do look nos favoritos e registros. A indicação de horário pertence à previsão consultada.
