@@ -7,8 +7,10 @@ export type Piece = {
   max_temperature: number | null; rain_suitable: boolean; color?: string | null; fabric?: string | null
 }
 export type Category = { id: string; slot: string; slug?: string }
-export type Conditions = { feels: number; wet: boolean; rainPoints?:number; windLayer?:boolean; layerAt?:number; low?: number; high?: number; preferences?: string[]; rotation?: Rotation }
-export type Score = { item: Piece; avoided?: boolean; personal?: number; thermal: number; weather: number; total: number; reason: string }
+export type Conditions = {
+  temperatures?:number[]; layerTemperatures?:number[]; layerTime?:string
+  feels: number; wet: boolean; rainPoints?:number; windLayer?:boolean; layerAt?:number; low?: number; high?: number; preferences?: string[]; rotation?: Rotation }
+export type Score = { carry?:string; outside?:boolean; item: Piece; avoided?: boolean; personal?: number; thermal: number; weather: number; total: number; reason: string }
 
 function material(text?: string | null) {
   const value = (text ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
@@ -18,7 +20,7 @@ function material(text?: string | null) {
   return "unknown"
 }
 
-export function scorePiece(item: Piece, category: Category, context: Conditions): Score | null {
+function scoreAt(item: Piece, category: Category, context: Conditions): Score | null {
   const { feels, wet } = context
   const min = item.min_temperature, max = item.max_temperature
   if (!Number.isFinite(feels) || (min !== null && feels < min) || (max !== null && feels > max)) return null
@@ -38,7 +40,7 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
     // Os dados pessoais de conforto substituem as estimativas por tecido e categoria.
     thermal = fitsLater ? 30 : 17
     reasons.push(fitsLater ? "A sensação prevista está dentro da faixa cadastrada." :
-      "Serve na saída, mas a previsão passa do limite de conforto mais tarde.")
+      "Parte da previsão fica fora da faixa de conforto cadastrada.")
   } else if (clothes && adjusted >= 28) {
     if (slug === "shorts" || slug === "skirt") {
       thermal += 8
@@ -84,6 +86,45 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
   return {item,...(personal ? {personal:personal.score} : {}),thermal,weather,total:thermal+weather,reason:reasons.join(" ")}
 }
 
+// Os limites pessoais são verificados na saída ou no primeiro horário de uso da camada.
+// Para as demais peças, estima o conforto combinando saída, duração e extremos.
+export function scorePiece(item:Piece,category:Category,context:Conditions):Score|null {
+  const base=scoreAt(item,category,context)
+  if(!base) return null
+  const hours=context.temperatures ?? [context.feels]
+  const min=item.min_temperature, max=item.max_temperature
+  if(min!==null || max!==null) {
+    const outside=hours.filter(t=>(min!==null && t<min) || (max!==null && t>max))
+    if(!outside.length) return base
+    const thermal=Math.round(17-10*outside.length/hours.length)
+    return {...base,outside:true,thermal,total:thermal+base.weather}
+  }
+  if(hours.length<2 || !["top","bottom","full_body"].includes(category.slot)) return base
+  const shift=offset(context.preferences)
+  const low=Math.min(...hours),high=Math.max(...hours)
+  const hot=high+shift>=28, cold=low+shift<18
+  if(!hot && !cold) return base
+  const normalized=(t:number)=>t+shift>=28 ? 1 : t+shift<18 ? -1 : 0
+  const points=new Map<number,number>([[normalized(context.feels),base.thermal]])
+  function thermalAt(t:number) {
+    const band=normalized(t)
+    if(!points.has(band)) points.set(band,scoreAt(item,category,{...context,feels:t})?.thermal ?? base.thermal)
+    return points.get(band) ?? base.thermal
+  }
+  const mean=hours.reduce((sum,t)=>sum+thermalAt(t),0)/hours.length
+  const extreme=hot && cold ? (thermalAt(low)+thermalAt(high))/2 : thermalAt(hot?high:low)
+  const thermal=Math.round((0.4*base.thermal+0.35*mean+0.25*extreme)*10)/10
+  if(thermal===base.thermal) return base
+  const warmer=normalized(context.feels)<1 && hot
+  const peak=String(warmer?high:low).replace(".",",")+"°C"
+  const note=hot && cold && normalized(context.feels)===0 ? "A escolha considera o frio e o calor previstos para o período." : warmer ? (thermal>base.thermal ? "Ajuda a enfrentar o calor previsto de "+peak+"." :
+    "Pode esquentar quando a sensação chegar a "+peak+".") :
+    (thermal>base.thermal ? "Oferece cobertura quando a sensação cair para "+peak+"." :
+    "Pode ficar leve demais quando a sensação cair para "+peak+".")
+  const reason=(base.reason==="Sem limite térmico cadastrado." ? "" : base.reason+" ")+note
+  return {...base,thermal,total:thermal+base.weather,reason}
+}
+
 function choose(items: Piece[], categories: Category[], context: Conditions) {
   const catalog = new Map(categories.map(c => [c.id,c]))
   const ties = new Map<string,Score[]>()
@@ -97,16 +138,18 @@ function choose(items: Piece[], categories: Category[], context: Conditions) {
     if (!category) continue
     const slot = category.slot
     if (slot === "outerwear" && !cold && !cooling && !context.windLayer && !(wet && item.rain_suitable && feels < 25 && (context.rainPoints ?? 15)>=15)) continue
-    const carry=slot==="outerwear"
-    const base = scorePiece(item,category,carry && later!==undefined ?
-      {...context,feels:later,low:later,high:later} : context)
+    const layer=slot==="outerwear"
+    const temps=context.layerTemperatures?.length ? context.layerTemperatures : [later ?? feels]
+    const base=scorePiece(item,category,layer ?
+      {...context,feels:later ?? feels,temperatures:temps,low:Math.min(...temps),high:Math.max(...temps)} : context)
     if (!base) continue
     const adjustment = context.rotation && rotationWeight(context.rotation,item.id,slot)
     const score = adjustment ? {...base,avoided:base.personal===-10,personal:(base.personal ?? 0)+adjustment.points,
-      reason:base.reason+" "+adjustment.reason} : base
+      reason:base.reason==="Sem limite térmico cadastrado." ? adjustment.reason : base.reason+" "+adjustment.reason} : base
     // Em empate, preserva a ordem por cadastro mais recente.
     const current = best.get(slot)
-    if (!current || score.total > current.total ||
+    if (current && !current.outside && score.outside) continue
+    if (!current || (current.outside && !score.outside) || score.total > current.total ||
       (score.total === current.total && (score.personal ?? 0) > (current.personal ?? 0))) {
       best.set(slot,score)
       ties.set(slot,[score])
@@ -114,8 +157,14 @@ function choose(items: Piece[], categories: Category[], context: Conditions) {
   }
   const top = best.get("top"), bottom = best.get("bottom"), full = best.get("full_body")
   const slots: string[] = []
-  if (full && (!top || !bottom || full.total > (top.total + bottom.total) / 2 ||
-      (full.total * 2 === top.total + bottom.total && (full.personal ?? 0) * 2 > (top.personal ?? 0) + (bottom.personal ?? 0)))) slots.push("full_body")
+  function preferFull(single:Score,upper:Score,lower:Score) {
+    const pairOutside=Boolean(upper.outside || lower.outside)
+    if(Boolean(single.outside)!==pairOutside) return !single.outside
+    const delta=2*single.total-upper.total-lower.total
+    if(Math.abs(delta)>0.0001) return delta>0
+    return 2*(single.personal ?? 0)>(upper.personal ?? 0)+(lower.personal ?? 0)
+  }
+  if (full && (!top || !bottom || preferFull(full,top,bottom))) slots.push("full_body")
   else if (top && bottom) slots.push("top","bottom")
   else return []
   for (const slot of ["outerwear","footwear","accessory"]) {
@@ -123,7 +172,7 @@ function choose(items: Piece[], categories: Category[], context: Conditions) {
   }
   const chosen = coordinate(slots.map(slot => ties.get(slot) ?? []))
   return chosen.map((row,i) => slots[i] === "outerwear" && !cold && cooling
-    ? {...row,reason:"Leve para vestir mais tarde, com sensação de "+String(later).replace(".",",")+"°C. " + row.reason}
+    ? {...row,carry:context.layerTime ?? "mais tarde",reason:"Leve para vestir mais tarde, com sensação de "+String(later).replace(".",",")+"°C. " + row.reason}
     : row)
 }
 
@@ -148,6 +197,7 @@ export function recommend(items: Piece[], categories: Category[], context: Condi
   const extras=(look:Score[])=>look.filter(r=>!core(r)).map(r=>slot(r)+"="+r.total).join(",")
   const avoided=(look:Score[])=>look.filter(r=>r.avoided).length
   const originalAvoided=avoided(first)
+  const originalOutside=first.filter(r=>r.outside).length
   const originalComfort=comfort(first)
   const originalExtras=extras(first)
   let best=first
@@ -155,7 +205,7 @@ export function recommend(items: Piece[], categories: Category[], context: Condi
   let changedCore=false
   for (const old of first) {
     const candidate=choose(items.filter(p=>p.id!==old.item.id),categories,context)
-    if (!candidate.length || recent(candidate) || comfort(candidate)!==originalComfort ||
+    if (!candidate.length || candidate.filter(r=>r.outside).length>originalOutside || recent(candidate) || comfort(candidate)!==originalComfort ||
         extras(candidate)!==originalExtras || avoided(candidate)>originalAvoided) continue
     const main=candidate.filter(core)
     const value=main.reduce((sum,r)=>sum+(r.personal ?? 0),0)/main.length+

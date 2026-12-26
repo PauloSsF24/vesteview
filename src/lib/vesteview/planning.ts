@@ -47,12 +47,15 @@ export function advice(hours: Hour[], start: Hour, wet: (code: number, probabili
   // O vento e a sensação baixa precisam coincidir no mesmo horário.
   const windy=span.find(h=>(h.wind ?? 0)>=25 && h.feels+shift<21)
   const cold=coldest.feels+shift<18
-  const layer=cold ? coldest : windy
-  const later=!!layer && start.feels+shift>=18 && layer.time!==start.time
+  const needsLayer=(h:Hour)=>h.feels+shift<18 || ((h.wind ?? 0)>=25 && h.feels+shift<21)
+  const layerHours=span.filter(needsLayer)
+  const layer=layerHours[0]
+  const later=!!layer && !needsLayer(start)
   const layerAt=later && layer ? layer.feels : undefined
   const windLayer=!!windy && !cold
   if (layer) {
     if (windLayer) notes.push("Vento de "+Math.round(layer.wind ?? 0)+" km/h às "+at(layer)+". Uma camada leve pode ajudar.")
+    else if (later && layer.feels+shift>=18) notes.push("Leve uma camada extra para o vento às "+at(layer)+" e o frio mais tarde.")
     else if (later) notes.push("A sensação pode chegar a "+degrees(layer.feels)+" às "+at(layer)+". Leve uma camada extra para esse horário.")
     else notes.push("Um casaco pode deixar a saída mais confortável.")
   } else if (start.feels-coldest.feels>=5) {
@@ -64,5 +67,8 @@ export function advice(hours: Hour[], start: Hour, wet: (code: number, probabili
   else if (hottest.feels+shift>=28) notes.push(hottest.time===start.time ? "Para o calor, prefira roupas leves." :
     "Às "+at(hottest)+", a sensação pode chegar a "+degrees(hottest.feels)+". Prefira uma base leve.")
   if (!notes.length) notes.push("A previsão indica condições amenas nas próximas horas.")
-  return {wet:!!rain,rainPoints,windLayer,layerAt,low:coldest.feels,high:hottest.feels,notes,until:at(span[span.length-1] ?? start)}
+  const temperatures=span.map(h=>h.feels)
+  const layerTemperatures=layerHours.map(h=>h.feels)
+  const layerTime=later && layer ? at(layer) : undefined
+  return {temperatures,layerTemperatures,layerTime,wet:!!rain,rainPoints,windLayer,layerAt,low:coldest.feels,high:hottest.feels,notes,until:at(span[span.length-1] ?? start)}
 }
