@@ -7,6 +7,8 @@ import { Details } from "@/components/closet/piece"
 import { interval, swatch } from "@/lib/closet/gallery"
 import type { LookItem } from "@/lib/vesteview/look-selection"
 
+type GalleryItem = LookItem & {carry?:string}
+
 function Photo({ piece, large }: { piece: LookItem; large: boolean }) {
   const [failed,setFailed] = useState(false)
   if (!piece.hasPhoto || failed) return (
@@ -21,9 +23,10 @@ function Photo({ piece, large }: { piece: LookItem; large: boolean }) {
     className="object-contain p-1.5 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
 }
 
-function Tile({ piece, large, open }: { piece: LookItem; large: boolean; open: () => void }) {
+function Tile({ piece, large, timing, open }: { piece: GalleryItem; large: boolean; timing:boolean; open: () => void }) {
+  const label=piece.carry ? "Levar · "+piece.carry : "Usar na saída"
   const hex = piece.color && swatch(piece.color)
-  return <button type="button" onClick={open} aria-haspopup="dialog" aria-label={"Ver detalhes de " + piece.name}
+  return <button type="button" onClick={open} aria-haspopup="dialog" aria-label={"Ver detalhes de " + piece.name+(timing ? " · "+label : "")}
     className={"group flex min-w-0 cursor-pointer flex-col overflow-hidden border bg-card text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-ring " +
       (large ? "rounded-2xl" : "rounded-xl")}>
     <span className={"relative block w-full shrink-0 overflow-hidden bg-muted/70 " +
@@ -35,6 +38,9 @@ function Tile({ piece, large, open }: { piece: LookItem; large: boolean; open: (
       </span>}
     </span>
     <span className={"flex w-full flex-1 flex-col gap-1 wrap-anywhere " + (large ? "p-4" : "p-2")}>
+      {timing && <span className={"w-fit rounded-xl px-2 py-1 text-xs font-medium "+(piece.carry ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>
+        {label}
+      </span>}
       <span className="text-xs text-muted-foreground">{large ? piece.role : piece.category}</span>
       <span className={"line-clamp-2 font-semibold leading-snug " + (large ? "text-base" : "text-sm")}>{piece.name}</span>
       {large && <>
@@ -50,8 +56,9 @@ function Tile({ piece, large, open }: { piece: LookItem; large: boolean; open: (
   </button>
 }
 
-export function LookGallery({ items, large }: { items: LookItem[]; large: boolean }) {
+export function LookGallery({ items, large }: { items: GalleryItem[]; large: boolean }) {
   const [selected,setSelected] = useState("")
+  const timing=items.some(item=>item.carry)
   const choice = items.find(p => p.id === selected)
   const grid = large
     ? "grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))]"
@@ -60,7 +67,7 @@ export function LookGallery({ items, large }: { items: LookItem[]; large: boolea
     large && items.length === 2 ? "max-w-2xl" : ""
   return <>
     <div className={grid + " mt-5 " + width}>
-      {items.map(piece => <Tile key={piece.id + piece.updated_at} piece={piece} large={large} open={() => setSelected(piece.id)} />)}
+      {items.map(piece => <Tile timing={timing} key={piece.id + piece.updated_at} piece={piece} large={large} open={() => setSelected(piece.id)} />)}
     </div>
     {choice && <Details key={choice.id + choice.updated_at} item={choice} close={() => setSelected("")} />}
   </>

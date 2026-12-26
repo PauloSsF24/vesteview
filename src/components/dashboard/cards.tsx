@@ -69,7 +69,11 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
   const slides: Slide[] = []
   if (valid && w) {
     for (const rows of options) {
-      const pieces = rows.flatMap(row => catalog.get(row.item.id) ?? [])
+      const pieces = rows.flatMap(row => {
+        const piece=catalog.get(row.item.id)
+        if(!piece) return []
+        return [row.carry ? {...piece,carry:row.carry} : piece]
+      })
       if (!pieces.length || pieces.length !== rows.length) continue
       slides.push({
         items: pieces,
