@@ -1,3 +1,4 @@
+import { offset } from "@/lib/vesteview/preferences"
 import { rotationData } from "@/lib/vesteview/rotation-data"
 import { favoriteIndex } from "@/lib/vesteview/favorites"
 import { keyOf } from "@/lib/vesteview/favorite-key"
@@ -49,11 +50,11 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
   const [closet, state, rotation] = await Promise.all([occasion ? wardrobe(true) : wardrobe(), getWeather(), rotationData()])
   const w = state.data
   const hours = w ? points(w) : []
-  const climate = w ? advice(hours,hours[0],rainExpected) : null
+  const climate = w ? advice(hours,hours[0],rainExpected,offset(closet.preferences)) : null
   const wet = climate?.wet ?? false
   const candidates = forOccasion(closet.pieces, occasion)
   const conditions = w && climate && !closet.failed
-    ? {feels:w.feels,wet,low:climate.low,high:climate.high,preferences:closet.preferences,rotation} : null
+    ? {feels:w.feels,...climate,preferences:closet.preferences,rotation} : null
   const options = !conditions ? [] : details
     ? alternatives(candidates, closet.categories, conditions)
     : [recommend(candidates, closet.categories, conditions)]
@@ -76,7 +77,7 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
         occasion: occasion?.id,
         label: occasion ? "Look para " + occasion.name : "Meu look",
         reasons: rows.map(row => occasion ? "Marcada para “" + occasion.name + "”. " + row.reason : row.reason),
-        message: guidance(pieces,w.feels,wet),
+        message: guidance(pieces,w.feels,wet,climate?.notes),
       })
     }
   }
@@ -89,7 +90,7 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
     : !items ? "Não foi possível conferir os detalhes das peças. Atualize a sugestão."
     : !items.length && occasion ? missingFor(candidates, closet.categories, occasion.name)
     : !items.length ? "Ainda falta uma combinação compatível com a sensação térmica de hoje."
-    : guidance(items,w.feels,wet)
+    : guidance(items,w.feels,wet,climate?.notes)
   const href = occasion && w && !empty && !items?.length ? "/closet" : empty || (w && !items?.length) ? "/closet/new" : !w ? "/weather" : details ? "/closet" : "/outfits"
   return <section className={box}>
     <div className="flex flex-wrap items-center justify-between gap-2">

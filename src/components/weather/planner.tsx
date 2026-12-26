@@ -62,7 +62,7 @@ export function Planner({ weather:w, plan }: { weather: Forecast; plan: Plan | n
   const day = w.days.find(d => d.date === date) ?? w.days[0]
   const today = date === w.days[0].date
   const visible = today ? hours.slice(0,24) : hours.filter(hour => hour.time.startsWith(date))
-  const tips = advice(hours,h,rainExpected)
+  const tips = advice(hours,h,rainExpected,plan?.shift)
   const pieces = plan ? (plan.byTime[h.time] ?? []).map(id => plan.catalog[id]) : []
   const ids = pieces.map(piece=>piece.id)
   const signature = keyOf(ids)
