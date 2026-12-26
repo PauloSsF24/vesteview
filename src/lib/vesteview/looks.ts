@@ -7,7 +7,7 @@ export type Piece = {
   max_temperature: number | null; rain_suitable: boolean; color?: string | null; fabric?: string | null
 }
 export type Category = { id: string; slot: string; slug?: string }
-export type Conditions = { feels: number; wet: boolean; low?: number; high?: number; preferences?: string[]; rotation?: Rotation }
+export type Conditions = { feels: number; wet: boolean; rainPoints?:number; windLayer?:boolean; layerAt?:number; low?: number; high?: number; preferences?: string[]; rotation?: Rotation }
 export type Score = { item: Piece; avoided?: boolean; personal?: number; thermal: number; weather: number; total: number; reason: string }
 
 function material(text?: string | null) {
@@ -37,7 +37,7 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
   if (explicit) {
     // Os dados pessoais de conforto substituem as estimativas por tecido e categoria.
     thermal = fitsLater ? 30 : 17
-    reasons.push(fitsLater ? "A sensação prevista fica dentro dos limites cadastrados." :
+    reasons.push(fitsLater ? "A sensação prevista está dentro da faixa cadastrada." :
       "Serve na saída, mas a previsão passa do limite de conforto mais tarde.")
   } else if (clothes && adjusted >= 28) {
     if (slug === "shorts" || slug === "skirt") {
@@ -45,13 +45,13 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
       reasons.push("O corte mais aberto ganha preferência no calor.")
     } else if (slug === "tshirt" || slug === "dress") {
       thermal += 4
-      reasons.push("A categoria ganha preferência em dias quentes.")
+      reasons.push("O corte favorece o conforto no calor.")
     } else if (slug === "pants") {
       thermal -= 5
     }
     if (kind === "light") {
       thermal += 7
-      reasons.push("O material cadastrado favorece a escolha para o calor.")
+      reasons.push("O tecido é leve.")
     } else if (kind === "warm" || kind === "dense") {
       thermal -= kind === "warm" ? 14 : 8
       reasons.push("Esse tecido pode esquentar. Se preferir, procure uma opção mais leve.")
@@ -72,11 +72,15 @@ export function scorePiece(item: Piece, category: Category, context: Conditions)
     thermal -= 5
   }
   thermal = Math.max(0, Math.min(30,thermal))
-  const weather = wet && item.rain_suitable ? 15 : 0
-  if (weather) reasons.push("Você marcou a peça como adequada para chuva.")
+  const weather = wet && item.rain_suitable ? (context.rainPoints ?? 15) : 0
+  if (weather) reasons.push(weather>15 ? "A previsão de chuva reforçou a escolha desta peça." : "Marcada para chuva.")
+  if (category.slot==="outerwear" && context.windLayer && !explicit) {
+    thermal=Math.max(0,thermal-(kind==="warm" ? 6 : 0))
+    reasons.push("Uma camada leve ajuda nos horários de vento.")
+  }
   const personal = context.preferences?.length ? preference(context.preferences,item,slug) : null
   if (personal?.reason) reasons.push(personal.reason)
-  if (!reasons.length) reasons.push("Completa a combinação e não tem restrição de temperatura cadastrada.")
+  if (!reasons.length) reasons.push("Sem limite térmico cadastrado.")
   return {item,...(personal ? {personal:personal.score} : {}),thermal,weather,total:thermal+weather,reason:reasons.join(" ")}
 }
 
@@ -86,13 +90,16 @@ function choose(items: Piece[], categories: Category[], context: Conditions) {
   const best = new Map<string,Score>()
   const { feels, wet } = context
   const cold = feels + offset(context.preferences) < 18
-  const cooling = feels - (context.low ?? feels) >= 5 && (context.low ?? feels) < 18
+  const later=context.layerAt ?? (context.low!==undefined && context.low+offset(context.preferences)<18 && !cold ? context.low : undefined)
+  const cooling=later!==undefined
   for (const item of items) {
     const category = catalog.get(item.category_id)
     if (!category) continue
     const slot = category.slot
-    if (slot === "outerwear" && !cold && !cooling && !(wet && item.rain_suitable && feels < 25)) continue
-    const base = scorePiece(item,category,context)
+    if (slot === "outerwear" && !cold && !cooling && !context.windLayer && !(wet && item.rain_suitable && feels < 25 && (context.rainPoints ?? 15)>=15)) continue
+    const carry=slot==="outerwear"
+    const base = scorePiece(item,category,carry && later!==undefined ?
+      {...context,feels:later,low:later,high:later} : context)
     if (!base) continue
     const adjustment = context.rotation && rotationWeight(context.rotation,item.id,slot)
     const score = adjustment ? {...base,avoided:base.personal===-10,personal:(base.personal ?? 0)+adjustment.points,
@@ -116,7 +123,7 @@ function choose(items: Piece[], categories: Category[], context: Conditions) {
   }
   const chosen = coordinate(slots.map(slot => ties.get(slot) ?? []))
   return chosen.map((row,i) => slots[i] === "outerwear" && !cold && cooling
-    ? {...row,reason:"Leve como camada extra para a queda de temperatura. " + row.reason}
+    ? {...row,reason:"Leve para vestir mais tarde, com sensação de "+String(later).replace(".",",")+"°C. " + row.reason}
     : row)
 }
 
@@ -174,9 +181,14 @@ export function rainExpected(code: number, probability: number) {
     (code >= 80 && code <= 82) || code >= 95
 }
 
-export function guidance(items: Pick<Piece,"rain_suitable">[], feels: number, wet: boolean) {
+export function guidance(items: Pick<Piece,"rain_suitable">[], feels: number, wet: boolean, notes?:string[]) {
   const intro = "Sensação de " + String(feels).replace(".",",") + "°C. "
   if (!items.length) return ""
+  if (notes?.length) {
+    const marked=items.filter(item=>item.rain_suitable).length
+    const status=!wet ? "" : marked ? " Para chuva, "+marked+" de "+items.length+" no look." : " Nenhuma peça deste look está marcada para chuva."
+    return intro+notes.join(" ")+status
+  }
   if (!wet) return intro + "A seleção considera o conforto na saída e a previsão das próximas horas."
   const count = items.filter(item => item.rain_suitable).length
   if (!count) return intro + "Há previsão de chuva. Nenhuma peça deste look está marcada para chuva. Considere levar um guarda-chuva."

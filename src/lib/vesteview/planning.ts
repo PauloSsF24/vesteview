@@ -27,19 +27,42 @@ export function windowFor(hours: Hour[], start: Hour) {
   return hours.filter(h => h.time >= start.time && ms(h.time) < ms(start.time) + 6 * 3600000)
 }
 
-export function advice(hours: Hour[], start: Hour, wet: (code: number, probability: number) => boolean) {
+export function advice(hours: Hour[], start: Hour, wet: (code: number, probability: number) => boolean, shift=0) {
   const span = windowFor(hours,start)
-  const rain = span.find(h => wet(h.code,h.rain ?? 0))
-  const coldest = span.reduce((low,h) => h.feels < low.feels ? h : low,start)
-  const drop = Math.round((start.feels - coldest.feels) * 10) / 10
-  const notes: string[] = []
-  function at(h: Hour) {
-    return h.time.slice(11,16) + (h.time.slice(0,10) === start.time.slice(0,10) ? "" : " de " + localDate(h.time))
+  if (!span.length) span.push(start)
+  const notes:string[]=[]
+  const degrees=(value:number)=>String(value).replace(".",",")+"°C"
+  function at(h:Hour) {
+    return h.time.slice(11,16)+(h.time.slice(0,10)===start.time.slice(0,10) ? "" : " de "+localDate(h.time))
   }
-  if (rain) notes.push("Possibilidade de chuva às " + at(rain) + ". Vale levar um guarda-chuva.")
-  if (drop >= 5) notes.push("A sensação pode cair " + String(drop).replace(".",",") + "°C até " + at(coldest) + ". Leve uma camada extra.")
-  else if (start.feels < 18) notes.push("Um casaco pode deixar a saída mais confortável.")
-  if (start.feels >= 28) notes.push("Para o calor, prefira roupas leves e tecidos respiráveis.")
-  if (!notes.length) notes.push("Escolha peças confortáveis para a sensação prevista no horário de saída.")
-  return { wet:Boolean(rain), low:coldest.feels, high:Math.max(start.feels,...span.map(h => h.feels)), notes, until:at(span[span.length-1] ?? start) }
+  const coldest=span.reduce((a,b)=>a.feels<=b.feels?a:b,start)
+  const hottest=span.reduce((a,b)=>a.feels>=b.feels?a:b,start)
+  const rain=span.find(h=>wet(h.code,h.rain ?? 0))
+  const peak=Math.max(0,...span.map(h=>h.rain ?? 0))
+  const storm=span.find(h=>h.code>=95)
+  const rainPoints=!rain ? 0 : storm || peak>=70 ? 19 : peak>=50 ? 15 : 9
+  if (storm) notes.push("Previsão de trovoadas às "+at(storm)+". Considere uma peça adequada à chuva.")
+  else if (rain) notes.push("Possibilidade de chuva às "+at(rain)+". Vale levar um guarda-chuva.")
+
+  // O vento e a sensação baixa precisam coincidir no mesmo horário.
+  const windy=span.find(h=>(h.wind ?? 0)>=25 && h.feels+shift<21)
+  const cold=coldest.feels+shift<18
+  const layer=cold ? coldest : windy
+  const later=!!layer && start.feels+shift>=18 && layer.time!==start.time
+  const layerAt=later && layer ? layer.feels : undefined
+  const windLayer=!!windy && !cold
+  if (layer) {
+    if (windLayer) notes.push("Vento de "+Math.round(layer.wind ?? 0)+" km/h às "+at(layer)+". Uma camada leve pode ajudar.")
+    else if (later) notes.push("A sensação pode chegar a "+degrees(layer.feels)+" às "+at(layer)+". Leve uma camada extra para esse horário.")
+    else notes.push("Um casaco pode deixar a saída mais confortável.")
+  } else if (start.feels-coldest.feels>=5) {
+    notes.push("A sensação pode cair para "+degrees(coldest.feels)+" às "+at(coldest)+".")
+  }
+  const gust=span.find(h=>(h.wind ?? 0)>=35)
+  if (gust && !windLayer) notes.push("Vento de "+Math.round(gust.wind ?? 0)+" km/h às "+at(gust)+". Prefira peças que fiquem firmes no corpo.")
+  if (hottest.feels>=35) notes.push("Calor intenso às "+at(hottest)+", com sensação de "+degrees(hottest.feels)+". Prefira tecidos leves e respiráveis.")
+  else if (hottest.feels+shift>=28) notes.push(hottest.time===start.time ? "Para o calor, prefira roupas leves." :
+    "Às "+at(hottest)+", a sensação pode chegar a "+degrees(hottest.feels)+". Prefira uma base leve.")
+  if (!notes.length) notes.push("A previsão indica condições amenas nas próximas horas.")
+  return {wet:!!rain,rainPoints,windLayer,layerAt,low:coldest.feels,high:hottest.feels,notes,until:at(span[span.length-1] ?? start)}
 }
