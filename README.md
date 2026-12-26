@@ -386,3 +386,13 @@ Início, Sugestões e Clima usam o último dia de uso de cada peça da conta aut
 O filtro de ocasião e os limites térmicos permanecem obrigatórios. Entre opções com a mesma pontuação de clima, a rotação soma pontos às preferências antes da harmonia das cores. Uso na data de referência vale −6, no dia anterior −4, há 2 ou 3 dias −2 e há 4 a 6 dias −1. De 7 a 13 dias o ajuste é zero, de 14 a 29 dias +1 e a partir de 30 dias +1,5. Peças sem uso registrado recebem +2 quando há histórico identificável. Calçados e acessórios recebem 25% desses ajustes.
 
 Se a combinação completa apareceu nos últimos sete dias, o motor testa uma exclusão por posição. Prefere trocar as peças principais, preserva a pontuação climática e não aumenta a quantidade de cores marcadas para evitar. É uma busca limitada, portanto pode haver repetição. O histórico não bloqueia peças. As explicações mostram as datas registradas ou a ausência de uso. A referência é o dia de Brasília, avançando até a data escolhida em previsões futuras.
+
+## Etapa 12.4 — Conforto climático
+
+Início, Sugestões e Clima consultam a previsão horária numa janela de até seis horas a partir da saída. A pontuação usa a sensação térmica e a sensibilidade do perfil. Os números mostrados permanecem os da previsão.
+
+- Frio abaixo de 18°C após o ajuste do perfil. Se o frio vier depois, a camada extra é avaliada para a sensação daquele horário. Uma queda de 5°C ou mais que termina no calor gera uma informação sobre a mínima.
+- Vento a partir de 25 km/h com sensação ajustada abaixo de 21°C na mesma hora favorece uma camada leve. A partir de 35 km/h há um aviso de vento. O motor não desconta graus extras.
+- A partir de 35°C de sensação prevista há um aviso de calor intenso, inclusive se o pico vier depois da saída.
+- Os códigos de chuva e a probabilidade horária acionam o critério de chuva. Uma peça marcada recebe 9 pontos com código de chuva e probabilidade abaixo de 50% ou ausente, 15 a partir de 50% e 19 a partir de 70% ou com trovoadas. A chance máxima diária é apenas informativa.
+- Esses limites são escolhas de produto para orientar o vestuário. A disponibilidade de peças, os limites pessoais e a ocasião podem impedir que um casaco apareça mesmo quando o aviso recomenda levar um.
