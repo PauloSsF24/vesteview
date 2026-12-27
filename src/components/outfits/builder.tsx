@@ -1,5 +1,7 @@
 "use client"
 
+import type { Personal } from "@/lib/vesteview/personal"
+import { PersonalButton } from "./personal-button"
 import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
@@ -28,8 +30,9 @@ function Photo({piece}:{piece:Piece}) {
   </span>
 }
 
-export function Builder({items,saved}:{items:Piece[];saved:Favorite[]|null}) {
-  const [ids,setIds] = useState<string[]>([])
+export function Builder({items,saved,look:initialLook,initialIds}:{items:Piece[];saved:Favorite[]|null;look:Personal|null;initialIds:string[]}) {
+  const [look]=useState(initialLook)
+  const [ids,setIds] = useState<string[]>(initialIds)
   const [previous,setPrevious] = useState<string[]|null>(null)
   const [active,setActive] = useState<Slot|"">("")
   const [filters,setFilters] = useState(initial)
@@ -87,12 +90,17 @@ export function Builder({items,saved}:{items:Piece[];saved:Favorite[]|null}) {
       {!!pieces.length && <LookReasons pieces={pieces} reasons={[]} paletteOnly/>}
       {pieces.length>1 && <p className="mt-2 text-sm text-muted-foreground">{palette(pieces).description}</p>}
       <p role="status" className="mt-4 text-sm text-muted-foreground">
-        {ready ? "Look completo. Salve nos favoritos para encontrá-lo depois." :
+        {ready ? "Look completo. Ao salvar, você pode escolher o nome da combinação." :
           selected.has("top") ? "Escolha uma parte de baixo para completar o look." :
           selected.has("bottom") ? "Escolha uma parte de cima para completar o look." :
           "Combine uma parte de cima e uma de baixo ou escolha uma peça única."}
       </p>
-      {ready && <FavoriteButton key={key} ids={pieces.map(p=>p.id)} favorite={favorite}/>}
+      {ready && <div className="mt-4 flex flex-wrap items-center gap-2">
+        {look ? <PersonalButton mode="update" ids={pieces.map(p=>p.id)} look={look}/> :
+          <PersonalButton mode="create" ids={pieces.map(p=>p.id)}/>}
+        {look && <Link href="/my-looks" className={action}>Cancelar edição</Link>}
+        <div className="[&>div]:mt-0"><FavoriteButton key={key} ids={pieces.map(p=>p.id)} favorite={favorite} label={look?.name}/></div>
+      </div>}
     </section>
     <section className={card+" space-y-4"} aria-labelledby="catalog-title">
       <header className="flex flex-wrap items-center justify-between gap-2">

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
-  CloudSun, Heart, History, House, LogOut, Menu, PanelLeftClose,
+  CloudSun, Layers, Heart, History, House, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, Plus, Settings, Shirt, Sparkles, X,
 } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
@@ -16,6 +16,7 @@ const items = [
   ["/closet", "Meu Closet", Shirt],
   ["/outfits", "Sugestões de looks", Sparkles],
   ["/closet/new", "Cadastrar peça", Plus],
+  ["/my-looks", "Meus looks", Layers],
   ["/favorites", "Favoritos", Heart],
   ["/history", "Histórico", History],
   ["/settings", "Configurações", Settings],
@@ -84,10 +85,10 @@ export function Sidebar({ name, logoutAction }: Props) {
           </button>
         </div>
         <nav aria-label="Principal" className="mt-7 flex flex-1 flex-col gap-1">
-          {items.map(([href, text, Icon], index) => {
+          {items.map(([href, text, Icon]) => {
             const active = pathname === href
             return (
-              <div key={href} className={index === 5 ? "mt-4 border-t pt-4" : index === 7 ? "mt-auto pt-6" : ""}>
+              <div key={href} className={href === "/my-looks" ? "mt-4 border-t pt-4" : href === "/settings" ? "mt-auto pt-6" : ""}>
                 <Link href={href} title={small ? text : undefined} aria-label={text}
                   aria-current={active ? "page" : undefined}
                   onClick={() => drawer.current?.close()}

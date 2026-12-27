@@ -1,5 +1,6 @@
 "use client"
 
+import { PersonalButton } from "@/components/outfits/personal-button"
 import { FavoriteButton } from "./favorite-button"
 import { keyOf, type Favorite } from "@/lib/vesteview/favorite-key"
 import { useState } from "react"
@@ -77,7 +78,10 @@ export function LookCarousel({ slides, swaps, saved, forecast }: Props) {
         return <SwapPicker current={piece} original={original} options={choices}
           pick={next=>setEdits(prev=>({...prev,[index]:{...prev[index],[original.id]:next.id}}))}/>
       }}/>
-      <FavoriteButton key={keyOf(ids)} ids={ids} favorite={favorite} label={slide.label} occasion={slide.occasion} />
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <PersonalButton mode="create" ids={ids} label={slide.label}/>
+        <div className="[&>div]:mt-0"><FavoriteButton key={keyOf(ids)} ids={ids} favorite={favorite} label={slide.label} occasion={slide.occasion} /></div>
+      </div>
       <LookReasons pieces={pieces} reasons={reasons} />
     </div>
   </div>
