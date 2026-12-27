@@ -3,7 +3,7 @@ import { LookCard, Pending } from "@/components/dashboard/cards"
 import Link from "next/link"
 import { session } from "@/lib/vesteview/data"
 import { selectedOccasion, type Occasion } from "@/lib/vesteview/occasions"
-import { BriefcaseBusiness, Check, Dumbbell, Footprints, PartyPopper, Shirt, Sparkles, Watch } from "lucide-react"
+import { BriefcaseBusiness, Check, Dumbbell, Footprints, PartyPopper, Plus, Shirt, Sparkles, Watch } from "lucide-react"
 
 export const metadata = { title: "Sugestões de looks" }
 
@@ -51,7 +51,10 @@ async function Suggestions({ searchParams }: Props) {
 export default function Outfits(props: Props) {
   return <div className="space-y-6">
     <Link className="text-sm font-medium text-primary hover:underline" href="/dashboard">← Voltar ao início</Link>
-    <h1 className="text-3xl font-semibold tracking-tight">Sugestões de looks</h1>
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-3xl font-semibold tracking-tight">Sugestões de looks</h1>
+      <Link href="/outfits/new" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90"><Plus size={17} aria-hidden />Montar look</Link>
+    </header>
     <Suspense fallback={<Pending />}><Suggestions searchParams={props.searchParams} /></Suspense>
   </div>
 }
