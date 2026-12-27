@@ -410,3 +410,9 @@ Uma camada para frio ou vento é avaliada nos horários em que será necessária
 Em Sugestões de looks, use Montar look para abrir /outfits/new. Selecione uma peça única ou combine parte de cima e parte de baixo. Camada extra, calçado e acessório são opcionais. Cada posição aceita uma peça. Trocar entre peça única e partes separadas pede confirmação. Desfazer restaura a última alteração da montagem.
 
 A busca por nome e os filtros de tipo, cor e ocasião só afetam o catálogo. A montagem manual mostra a paleta e os limites térmicos, sem aplicar o ranking do clima. O rascunho é temporário. Um look completo pode ser favoritado ou ter o uso registrado. Limpar o look não apaga favoritos, usos nem peças.
+
+## Etapa 13.2 — Trocas nas sugestões
+
+Em /outfits, use Trocar peça abaixo de uma foto para ver opções do closet com a mesma função. O clique na foto continua abrindo os detalhes. A troca mantém as demais peças. O filtro de ocasião permanece ativo. As opções seguem a pontuação do clima, as preferências e a rotação. Peças com limites cadastrados fora do período de uso previsto ficam de fora. Para as demais, o conforto é estimado. Casacos levados para mais tarde usam o período da camada. A consulta utiliza o mesmo conjunto de até 1.000 peças das sugestões.
+
+O carrossel mantém as edições de cada sugestão enquanto a lista original permanece aberta. É possível voltar à peça original ou restaurar a sugestão inteira. A paleta, os avisos de chuva, as justificativas, os favoritos e o registro de uso acompanham a combinação exibida. Salve nos favoritos antes de sair, recarregar ou mudar de ocasião. Registrar uso pode gerar novas sugestões pela rotação. Restaurar não apaga favoritos nem registros.
