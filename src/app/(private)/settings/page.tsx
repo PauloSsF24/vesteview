@@ -18,7 +18,10 @@ export default function Settings() {
   return <div className="mx-auto max-w-4xl space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-3xl font-semibold tracking-tight">Configurações</h1>
-      <Link href="/weather" className="text-sm font-medium text-primary hover:underline">Alterar cidade →</Link>
+      <nav className="flex flex-wrap gap-4">
+        <Link href="/profile" className="text-sm font-medium text-primary hover:underline">Meu perfil →</Link>
+        <Link href="/weather" className="text-sm font-medium text-primary hover:underline">Alterar cidade →</Link>
+      </nav>
     </div>
     <Suspense fallback={<p role="status">Carregando preferências…</p>}><Profile /></Suspense>
   </div>

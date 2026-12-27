@@ -1,0 +1,39 @@
+import Link from "next/link"
+import { Suspense } from "react"
+import { CalendarDays, Mail } from "lucide-react"
+import { profileInfo } from "../account"
+import { ProfileForm } from "@/components/profile/profile-form"
+
+export const metadata={title:"Meu perfil"}
+
+async function Details() {
+  const profile=await profileInfo()
+  if (!profile.version) return <p role="alert" className="rounded-2xl border bg-card p-5">Não foi possível abrir o perfil. Confira se a migração de perfil foi aplicada e atualize a página.</p>
+  const date=new Intl.DateTimeFormat("pt-BR",{dateStyle:"long",timeZone:"America/Sao_Paulo"}).format(new Date(profile.created))
+  return <>
+    <ProfileForm key={profile.id+profile.version} owner={profile.id} version={profile.version} name={profile.name} avatar={profile.avatar}/>
+    <section className="rounded-3xl border bg-card p-5 sm:p-7">
+      <h2 className="text-lg font-semibold">Dados da conta</h2>
+      <dl className="mt-4 grid gap-5 sm:grid-cols-2">
+        <div>
+          <dt className="flex items-center gap-2 text-sm text-muted-foreground"><Mail size={16} className="text-primary" aria-hidden/>E-mail de acesso</dt>
+          <dd className="mt-1 font-medium wrap-anywhere">{profile.email}</dd>
+        </div>
+        <div>
+          <dt className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays size={16} className="text-primary" aria-hidden/>Conta criada em</dt>
+          <dd className="mt-1 font-medium">{date}</dd>
+        </div>
+      </dl>
+    </section>
+  </>
+}
+
+export default function Profile() {
+  return <div className="mx-auto max-w-4xl space-y-6">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-3xl font-semibold tracking-tight">Meu perfil</h1>
+      <Link className="text-sm font-medium text-primary hover:underline" href="/settings">Configurações →</Link>
+    </header>
+    <Suspense fallback={<p role="status">Carregando perfil…</p>}><Details/></Suspense>
+  </div>
+}

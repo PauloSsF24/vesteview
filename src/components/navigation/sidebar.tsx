@@ -7,6 +7,7 @@ import {
   CloudSun, Layers, Heart, History, House, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, Plus, Settings, Shirt, Sparkles, X,
 } from "lucide-react"
+import { Avatar } from "@/components/profile/avatar"
 import { Logo } from "@/components/brand/logo"
 import { cn } from "@/lib/utils"
 
@@ -38,16 +39,15 @@ function read() {
 function expanded() { return false }
 
 const control = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-type Props = { name: string; logoutAction: () => Promise<void> }
+type Props = { name: string; avatar: string | null; logoutAction: () => Promise<void> }
 
-export function Sidebar({ name, logoutAction }: Props) {
+export function Sidebar({ name, avatar, logoutAction }: Props) {
   const pathname = usePathname()
   const drawer = useRef<HTMLDialogElement>(null)
   const stored = useSyncExternalStore(listen, read, expanded)
   const [temporary, setTemporary] = useState<boolean | null>(null)
   const compact = temporary ?? stored
-  const initials = name.split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join("").toUpperCase()
-  const current = items.find(([href]) => href === pathname)?.[1] ?? "VesteView"
+  const current = pathname === "/profile" ? "Meu perfil" : items.find(([href]) => href === pathname)?.[1] ?? "VesteView"
 
   function toggle() {
     try {
@@ -102,8 +102,13 @@ export function Sidebar({ name, logoutAction }: Props) {
           })}
         </nav>
         <div className={cn("mt-3 flex items-center gap-2 border-t pt-4", small && "flex-col")}>
-          <span title={name} className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">{initials}</span>
-          <span className={small ? "sr-only" : "min-w-0 flex-1 truncate text-sm font-semibold"}>{name}</span>
+          <Link href="/profile" aria-label={"Meu perfil · "+name} title="Meu perfil"
+            aria-current={pathname==="/profile" ? "page" : undefined} onClick={()=>drawer.current?.close()}
+            className={cn("flex min-w-0 items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-ring hover:text-primary",
+              !small && "flex-1", pathname==="/profile" && "ring-2 ring-primary ring-offset-2 ring-offset-card")}>
+            <Avatar src={avatar} name={name}/>
+            {!small && <span className="truncate text-sm font-semibold">{name}</span>}
+          </Link>
           <form action={logoutAction}>
             <button type="submit" className={control + " hover:text-destructive"} aria-label="Sair" title="Sair"><LogOut size={19} /></button>
           </form>
