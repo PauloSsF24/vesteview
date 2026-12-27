@@ -105,11 +105,12 @@ export function scorePiece(item:Piece,category:Category,context:Conditions):Scor
   const hot=high+shift>=28, cold=low+shift<18
   if(!hot && !cold) return base
   const normalized=(t:number)=>t+shift>=28 ? 1 : t+shift<18 ? -1 : 0
-  const points=new Map<number,number>([[normalized(context.feels),base.thermal]])
+  const baseThermal = base.thermal
+  const points=new Map<number,number>([[normalized(context.feels),baseThermal]])
   function thermalAt(t:number) {
     const band=normalized(t)
-    if(!points.has(band)) points.set(band,scoreAt(item,category,{...context,feels:t})?.thermal ?? base.thermal)
-    return points.get(band) ?? base.thermal
+    if(!points.has(band)) points.set(band,scoreAt(item,category,{...context,feels:t})?.thermal ?? baseThermal)
+    return points.get(band) ?? baseThermal
   }
   const mean=hours.reduce((sum,t)=>sum+thermalAt(t),0)/hours.length
   const extreme=hot && cold ? (thermalAt(low)+thermalAt(high))/2 : thermalAt(hot?high:low)
