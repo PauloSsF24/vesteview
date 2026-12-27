@@ -404,3 +404,9 @@ A previsão disponível nas seis horas a partir da saída orienta a escolha da p
 A faixa de temperatura definida no closet tem prioridade sobre estimativas. Uma peça incompatível na saída fica de fora. Entre peças da mesma função, o motor prioriza as que atravessam o período sem violar limites cadastrados. Se faltar uma opção assim, pode sugerir uma que serve na saída e avisar em “Por que este look?” sobre o desconforto posterior.
 
 Uma camada para frio ou vento é avaliada nos horários em que será necessária. Se a necessidade começar depois da saída, a galeria distingue “Usar na saída” de “Levar” e mostra o primeiro horário previsto. A camada permanece parte do look nos favoritos e registros. A indicação de horário pertence à previsão consultada.
+
+## Etapa 13.1 — Montador visual de looks
+
+Em Sugestões de looks, use Montar look para abrir /outfits/new. Selecione uma peça única ou combine parte de cima e parte de baixo. Camada extra, calçado e acessório são opcionais. Cada posição aceita uma peça. Trocar entre peça única e partes separadas pede confirmação. Desfazer restaura a última alteração da montagem.
+
+A busca por nome e os filtros de tipo, cor e ocasião só afetam o catálogo. A montagem manual mostra a paleta e os limites térmicos, sem aplicar o ranking do clima. O rascunho é temporário. Um look completo pode ser favoritado ou ter o uso registrado. Limpar o look não apaga favoritos, usos nem peças.
