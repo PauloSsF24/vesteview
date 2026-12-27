@@ -9,7 +9,7 @@ import type { LookItem } from "@/lib/vesteview/look-selection"
 
 type GalleryItem = LookItem & {carry?:string}
 
-function Photo({ piece, large }: { piece: LookItem; large: boolean }) {
+export function Photo({ piece, large }: { piece: LookItem; large: boolean }) {
   const [failed,setFailed] = useState(false)
   if (!piece.hasPhoto || failed) return (
     <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-1 text-center text-xs text-muted-foreground">
@@ -56,7 +56,7 @@ function Tile({ piece, large, timing, open }: { piece: GalleryItem; large: boole
   </button>
 }
 
-export function LookGallery({ items, large }: { items: GalleryItem[]; large: boolean }) {
+export function LookGallery({ items, large, swap }: { swap?:(piece:GalleryItem)=>React.ReactNode; items: GalleryItem[]; large: boolean }) {
   const [selected,setSelected] = useState("")
   const timing=items.some(item=>item.carry)
   const choice = items.find(p => p.id === selected)
@@ -67,7 +67,10 @@ export function LookGallery({ items, large }: { items: GalleryItem[]; large: boo
     large && items.length === 2 ? "max-w-2xl" : ""
   return <>
     <div className={grid + " mt-5 " + width}>
-      {items.map(piece => <Tile timing={timing} key={piece.id + piece.updated_at} piece={piece} large={large} open={() => setSelected(piece.id)} />)}
+      {items.map(piece => {
+        const tile = <Tile timing={timing} key={piece.id + piece.updated_at} piece={piece} large={large} open={() => setSelected(piece.id)} />
+        return swap ? <div key={piece.role} className="grid min-w-0 grid-rows-[1fr_auto] gap-2">{tile}{swap(piece)}</div> : tile
+      })}
     </div>
     {choice && <Details key={choice.id + choice.updated_at} item={choice} close={() => setSelected("")} />}
   </>

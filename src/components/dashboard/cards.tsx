@@ -1,3 +1,5 @@
+import { rankSwaps } from "@/lib/vesteview/swaps"
+import { swapData } from "@/lib/vesteview/swap-data"
 import { offset } from "@/lib/vesteview/preferences"
 import { rotationData } from "@/lib/vesteview/rotation-data"
 import { favoriteIndex } from "@/lib/vesteview/favorites"
@@ -60,9 +62,12 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
     : [recommend(candidates, closet.categories, conditions)]
   const ranked = options[0] ?? []
   const selected = new Map(options.flat().map(row => [row.item.id,row.item]))
-  const [loaded,index] = await Promise.all([
+  const [loaded,index,swaps] = await Promise.all([
     loadLook([...selected.values()], closet.categories),
     selected.size ? favoriteIndex() : null,
+    details && conditions && selected.size
+      ? swapData(rankSwaps(candidates,closet.categories,conditions,options),closet.categories,occasion?.name)
+      : null,
   ])
   const valid = loaded && (!occasion || loaded.every(item => item.occasions.includes(occasion.name)))
   const catalog = new Map((loaded ?? []).map(item => [item.id,item]))
@@ -107,7 +112,9 @@ export async function LookCard({ details = false, occasion }: { details?: boolea
     </p>}
     {!closet.failed && empty && <h3 className="mt-6 text-xl font-semibold">Comece pela primeira peça</h3>}
     {details && slides.length > 0
-      ? <LookCarousel key={carouselKey} slides={slides} />
+      ? <LookCarousel key={carouselKey} slides={slides} swaps={swaps}
+          saved={index ? Array.from(index.values()) : null}
+          forecast={{feels:w?.feels ?? 0,wet,notes:climate?.notes}} />
       : <p className="mt-3 text-sm leading-6 text-muted-foreground">{message}</p>}
     {!closet.failed && items && <>
       {!details && items.length > 0 && <>
