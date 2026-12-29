@@ -428,3 +428,9 @@ A tabela personal_looks da migração 202612270001_personal_looks.sql usa RLS po
 Abra /profile pelo avatar no menu ou em Configurações → Meu perfil. O nome de exibição fica em profiles.full_name e abastece a saudação do dashboard e o menu. E-mail e data de criação são lidos do Supabase Auth. A data segue o horário de Brasília. A edição não altera credenciais nem metadados de autenticação.
 
 A migração 202612270002_profile_avatar.sql adiciona profiles.avatar_id e cria o bucket privado vesteview-avatars. O navegador aceita JPG, PNG ou WebP de até 5 MB, recorta o centro e gera uma prévia quadrada em JPEG de 512 × 512 pixels. Apenas ao salvar o app envia o JPEG de até 512 KiB. Sem foto, o menu usa iniciais. A rota de foto exige autenticação e verifica a versão do avatar da conta. A atualização confere a versão do perfil e tenta remover o arquivo antigo após confirmar a gravação. Em falha de limpeza ou comunicação, podem restar arquivos privados sem vínculo.
+
+## Etapa 14.2 — Senha e e-mail
+
+Em /profile, Segurança e acesso permite alterar a senha com a senha atual, solicitar um código quando exigido e iniciar a troca do e-mail. O endereço exibido vem do usuário autenticado no Supabase. O indicador de força é uma estimativa local.
+
+Use Supabase JS 2.102.0 ou superior na linha 2.x. Configure NEXT_PUBLIC_SITE_URL com a origem da aplicação, HTTPS em produção. Autorize a rota /auth/email-change dessa origem no Supabase. Preserve /auth/recovery. Use o modelo de troca de e-mail com {{ .ConfirmationURL }} e abra os links no navegador de origem. Mantenha a confirmação dupla de e-mail ativa e verifique a exigência da senha atual no provedor. Os limites de envio do Supabase continuam valendo após a contagem local.
