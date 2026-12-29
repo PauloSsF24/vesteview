@@ -434,3 +434,9 @@ A migração 202612270002_profile_avatar.sql adiciona profiles.avatar_id e cria 
 Em /profile, Segurança e acesso permite alterar a senha com a senha atual, solicitar um código quando exigido e iniciar a troca do e-mail. O endereço exibido vem do usuário autenticado no Supabase. O indicador de força é uma estimativa local.
 
 Use Supabase JS 2.102.0 ou superior na linha 2.x. Configure NEXT_PUBLIC_SITE_URL com a origem da aplicação, HTTPS em produção. Autorize a rota /auth/email-change dessa origem no Supabase. Preserve /auth/recovery. Use o modelo de troca de e-mail com {{ .ConfirmationURL }} e abra os links no navegador de origem. Mantenha a confirmação dupla de e-mail ativa e verifique a exigência da senha atual no provedor. Os limites de envio do Supabase continuam valendo após a contagem local.
+
+## Etapa 14.3 — Gerenciamento de sessões
+
+Em Meu perfil → Sessões e dispositivos, confirme a saída desta sessão (local), das demais (others) ou de todas (global). A barra lateral continua encerrando apenas a sessão atual. A ação no servidor verifica o usuário e o identificador da sessão da página antes de chamar o Supabase. Se a sessão mudar, atualize a página.
+
+A revogação impede a renovação. Tokens de acesso emitidos podem funcionar até expirar. O painel não enumera dispositivos nem exibe IPs ou tokens. Não requer migração SQL ou chave administrativa.
