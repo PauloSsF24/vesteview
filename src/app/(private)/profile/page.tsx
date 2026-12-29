@@ -1,3 +1,5 @@
+import { SessionPanel } from "@/components/profile/session-panel"
+import { createClient } from "@/lib/supabase/server"
 import Link from "next/link"
 import { Suspense } from "react"
 import { CalendarDays, Mail } from "lucide-react"
@@ -9,6 +11,9 @@ export const metadata={title:"Meu perfil"}
 
 async function Details() {
   const profile=await profileInfo()
+  const {auth}=await createClient()
+  const {data}=await auth.getClaims()
+  const session=data?.claims.sub===profile.id ? data?.claims.session_id : null
   if (!profile.version) return <p role="alert" className="rounded-2xl border bg-card p-5">Não foi possível abrir o perfil. Confira se a migração de perfil foi aplicada e atualize a página.</p>
   const date=new Intl.DateTimeFormat("pt-BR",{dateStyle:"long",timeZone:"America/Sao_Paulo"}).format(new Date(profile.created))
   return <>
@@ -27,6 +32,8 @@ async function Details() {
       </dl>
     </section>
     <AccessPanel key={profile.id+profile.email} owner={profile.id} email={profile.email}/>
+    {typeof session==="string" && session ? <SessionPanel key={session} owner={profile.id} session={session}/> :
+      <p role="alert" className="rounded-3xl border bg-card p-5">Não foi possível verificar a sessão. Atualize a página ou entre novamente.</p>}
   </>
 }
 
