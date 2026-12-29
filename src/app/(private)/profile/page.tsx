@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { CalendarDays, Mail } from "lucide-react"
 import { profileInfo } from "../account"
+import { AccessPanel } from "@/components/profile/access-panel"
 import { ProfileForm } from "@/components/profile/profile-form"
 
 export const metadata={title:"Meu perfil"}
@@ -25,6 +26,7 @@ async function Details() {
         </div>
       </dl>
     </section>
+    <AccessPanel key={profile.id+profile.email} owner={profile.id} email={profile.email}/>
   </>
 }
 
