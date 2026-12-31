@@ -446,3 +446,11 @@ A revogação impede a renovação. Tokens de acesso emitidos podem funcionar at
 Em Meu perfil, a exclusão requer senha atual, confirmação escrita e aceite explícito. SUPABASE_SECRET_KEY é exclusiva do servidor. VESTEVIEW_DELETE_SCOPE ausente desativa a operação, um UUID permite somente essa conta e all libera para todas as contas compatíveis. O servidor verifica usuário e sessão. Contas com MFA verificado ficam bloqueadas até existir confirmação de segundo fator.
 
 O processo confere os dois buckets privados, remove as fotos do usuário, verifica novamente as pastas e exclui o usuário via Auth Admin. As chaves estrangeiras ON DELETE CASCADE das migrações do projeto removem os registros relacionados. Storage e Auth não compartilham transação. Uma interrupção pode deixar a conta sem algumas fotos. Arquivos fora do padrão bloqueiam a operação. Não há promessa de remoção imediata de backups, logs ou cópias locais. Tokens emitidos podem valer até expirar.
+
+## Etapa 15 — Estatísticas do guarda-roupa
+
+Acesse Estatísticas no menu ou /history/stats. Os filtros usam o calendário de Brasília e incluem o dia atual. Cada registro equivale a um uso e cada data com registros conta uma vez. A contagem de peças distintas usa os identificadores preservados no histórico. Registros sem identificadores contam apenas para usos, dias e frequência.
+
+O percentual de uso considera somente peças do closet atual. A última utilização considera todo o histórico. O destaque de 30 dias mede o tempo desde o último uso registrado ou desde o cadastro. As cores e os favoritos refletem o estado atual. Looks com o mesmo conjunto de IDs contam como a mesma combinação, independentemente da ordem e do nome.
+
+As consultas paginadas reutilizam a sessão, o histórico, as políticas de acesso e o closet. O cálculo percorre o histórico completo por usuário. Avalie o tempo de carregamento com contas grandes antes da publicação. Não há migração SQL, dependência nova ou uso da chave administrativa.
