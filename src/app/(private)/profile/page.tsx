@@ -1,3 +1,4 @@
+import { PrivacyPanel } from "@/components/profile/privacy-panel"
 import { SessionPanel } from "@/components/profile/session-panel"
 import { createClient } from "@/lib/supabase/server"
 import Link from "next/link"
@@ -34,6 +35,7 @@ async function Details() {
     <AccessPanel key={profile.id+profile.email} owner={profile.id} email={profile.email}/>
     {typeof session==="string" && session ? <SessionPanel key={session} owner={profile.id} session={session}/> :
       <p role="alert" className="rounded-3xl border bg-card p-5">Não foi possível verificar a sessão. Atualize a página ou entre novamente.</p>}
+    {typeof session==="string" && session && <PrivacyPanel key={"privacy-"+session} owner={profile.id} session={session} email={profile.email} enabled={!!process.env.SUPABASE_SECRET_KEY?.trim() && [profile.id,"all"].includes(process.env.VESTEVIEW_DELETE_SCOPE?.trim() ?? "")}/>}
   </>
 }
 
