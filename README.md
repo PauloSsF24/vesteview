@@ -440,3 +440,9 @@ Use Supabase JS 2.102.0 ou superior na linha 2.x. Configure NEXT_PUBLIC_SITE_URL
 Em Meu perfil → Sessões e dispositivos, confirme a saída desta sessão (local), das demais (others) ou de todas (global). A barra lateral continua encerrando apenas a sessão atual. A ação no servidor verifica o usuário e o identificador da sessão da página antes de chamar o Supabase. Se a sessão mudar, atualize a página.
 
 A revogação impede a renovação. Tokens de acesso emitidos podem funcionar até expirar. O painel não enumera dispositivos nem exibe IPs ou tokens. Não requer migração SQL ou chave administrativa.
+
+## Etapa 14.4 — Privacidade e exclusão de conta
+
+Em Meu perfil, a exclusão requer senha atual, confirmação escrita e aceite explícito. SUPABASE_SECRET_KEY é exclusiva do servidor. VESTEVIEW_DELETE_SCOPE ausente desativa a operação, um UUID permite somente essa conta e all libera para todas as contas compatíveis. O servidor verifica usuário e sessão. Contas com MFA verificado ficam bloqueadas até existir confirmação de segundo fator.
+
+O processo confere os dois buckets privados, remove as fotos do usuário, verifica novamente as pastas e exclui o usuário via Auth Admin. As chaves estrangeiras ON DELETE CASCADE das migrações do projeto removem os registros relacionados. Storage e Auth não compartilham transação. Uma interrupção pode deixar a conta sem algumas fotos. Arquivos fora do padrão bloqueiam a operação. Não há promessa de remoção imediata de backups, logs ou cópias locais. Tokens emitidos podem valer até expirar.
