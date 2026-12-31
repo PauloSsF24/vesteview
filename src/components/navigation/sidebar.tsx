@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
-  CloudSun, Layers, Heart, History, House, LogOut, Menu, PanelLeftClose,
+  ChartColumn, CloudSun, Layers, Heart, History, House, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, Plus, Settings, Shirt, Sparkles, X,
 } from "lucide-react"
 import { Avatar } from "@/components/profile/avatar"
@@ -20,6 +20,7 @@ const items = [
   ["/my-looks", "Meus looks", Layers],
   ["/favorites", "Favoritos", Heart],
   ["/history", "Histórico", History],
+  ["/history/stats", "Estatísticas", ChartColumn],
   ["/settings", "Configurações", Settings],
 ] as const
 
