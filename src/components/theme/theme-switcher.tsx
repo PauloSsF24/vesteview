@@ -15,14 +15,14 @@ const subscribe = () => () => {}
 const client = () => true
 const server = () => false
 
-export function ThemeSwitcher() {
+export function ThemeSwitcher({compactOnMobile=false}:{compactOnMobile?:boolean} = {}) {
   const { theme, setTheme } = useTheme()
   const ready = useSyncExternalStore(subscribe, client, server)
   return (
     <div role="group" aria-label="Tema da interface"
       className="inline-flex flex-wrap gap-1 rounded-xl border bg-muted p-1">
       {options.map(({ value, label, icon: Icon }) => (
-        <button type="button" key={value} disabled={!ready}
+        <button type="button" key={value} title={label} disabled={!ready}
           aria-pressed={ready && theme === value}
           onClick={() => setTheme(value)}
           className={cn(
@@ -31,7 +31,7 @@ export function ThemeSwitcher() {
               ? "bg-card text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
           )}>
-          <Icon aria-hidden="true" size={16} />{label}
+          <Icon aria-hidden="true" size={16} /><span className={compactOnMobile ? "sr-only sm:not-sr-only" : undefined}>{label}</span>
         </button>
       ))}
     </div>
