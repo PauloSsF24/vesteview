@@ -472,3 +472,7 @@ A galeria adapta a quantidade de colunas à largura do conteúdo. Em telas compa
 ## Etapa 16.4 — Cadastro e edição de peças
 
 O formulário compartilhado oferece prévia da foto com nome e tamanho do novo arquivo, paleta com nomes e tom livre, contadores de descrição e ocasiões e resumo da faixa térmica. A foto pode ser restaurada durante a edição antes de salvar. Os limites são opcionais e aceitam uma casa decimal. As rotas de gravação e o banco permanecem iguais.
+
+## Etapa 16.5 — Clima e previsão do tempo
+
+A tela Clima mostra a faixa térmica de cada dia na mesma escala semanal. Em telas compactas, cada dia ocupa uma linha. A seleção de horário exibe a sensação térmica e um atalho para a sugestão correspondente. A busca de cidades indica o andamento da gravação. Os horários usam a hora local da cidade. A integração meteorológica, o cálculo dos looks e as regras de registro de uso permanecem iguais.
