@@ -460,3 +460,7 @@ As consultas paginadas reutilizam a sessão, o histórico, as políticas de aces
 As páginas privadas usam a estrutura de navegação do layout e os estilos de workspace.css, dentro de .vv-workspace. A paleta continua em vesteview.css. O cabeçalho mostra a localização no desktop e reúne menu, marca e temas no celular. O seletor usa compactOnMobile para manter nomes acessíveis quando mostra apenas ícones.
 
 A hierarquia de navegação fica em components/navigation/location.ts. A área de conteúdo usa .vv-main, largura máxima de 72rem e margens fluidas. Os painéis com rounded-3xl border bg-card compartilham bordas, raio e sombra. Os campos com borda, as ações principais, os diálogos e o foco usam os mesmos tokens na área privada. As preferências de movimento reduzido e os temas continuam disponíveis.
+
+## Etapa 16.2 — Página inicial
+
+O Dashboard reúne a previsão dos próximos quatro horários disponíveis na hora local da cidade, o look do dia e o resumo do closet. O banner inclui um atalho para montar um look. O acesso rápido inclui as estatísticas. Os estilos ficam restritos à tela inicial. Não há alteração no banco ou nas variáveis de ambiente.
