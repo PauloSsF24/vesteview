@@ -464,3 +464,7 @@ A hierarquia de navegação fica em components/navigation/location.ts. A área d
 ## Etapa 16.2 — Página inicial
 
 O Dashboard reúne a previsão dos próximos quatro horários disponíveis na hora local da cidade, o look do dia e o resumo do closet. O banner inclui um atalho para montar um look. O acesso rápido inclui as estatísticas. Os estilos ficam restritos à tela inicial. Não há alteração no banco ou nas variáveis de ambiente.
+
+## Etapa 16.3 — Meu Closet
+
+A galeria adapta a quantidade de colunas à largura do conteúdo. Em telas compactas, o botão Filtros revela categoria, cor, ocasião e sensação térmica. Busca, Ideal para hoje e Para chuva continuam visíveis. Os filtros ativos podem ser removidos individualmente. A listagem mantém a ordenação e os lotes de 12 peças. A atualização usa os componentes de detalhes e as consultas existentes.
