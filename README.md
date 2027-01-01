@@ -454,3 +454,9 @@ Acesse Estatísticas no menu ou /history/stats. Os filtros usam o calendário de
 O percentual de uso considera somente peças do closet atual. A última utilização considera todo o histórico. O destaque de 30 dias mede o tempo desde o último uso registrado ou desde o cadastro. As cores e os favoritos refletem o estado atual. Looks com o mesmo conjunto de IDs contam como a mesma combinação, independentemente da ordem e do nome.
 
 As consultas paginadas reutilizam a sessão, o histórico, as políticas de acesso e o closet. O cálculo percorre o histórico completo por usuário. Avalie o tempo de carregamento com contas grandes antes da publicação. Não há migração SQL, dependência nova ou uso da chave administrativa.
+
+## Etapa 16.1 — Interface compartilhada
+
+As páginas privadas usam a estrutura de navegação do layout e os estilos de workspace.css, dentro de .vv-workspace. A paleta continua em vesteview.css. O cabeçalho mostra a localização no desktop e reúne menu, marca e temas no celular. O seletor usa compactOnMobile para manter nomes acessíveis quando mostra apenas ícones.
+
+A hierarquia de navegação fica em components/navigation/location.ts. A área de conteúdo usa .vv-main, largura máxima de 72rem e margens fluidas. Os painéis com rounded-3xl border bg-card compartilham bordas, raio e sombra. Os campos com borda, as ações principais, os diálogos e o foco usam os mesmos tokens na área privada. As preferências de movimento reduzido e os temas continuam disponíveis.
