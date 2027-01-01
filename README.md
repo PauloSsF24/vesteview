@@ -468,3 +468,7 @@ O Dashboard reúne a previsão dos próximos quatro horários disponíveis na ho
 ## Etapa 16.3 — Meu Closet
 
 A galeria adapta a quantidade de colunas à largura do conteúdo. Em telas compactas, o botão Filtros revela categoria, cor, ocasião e sensação térmica. Busca, Ideal para hoje e Para chuva continuam visíveis. Os filtros ativos podem ser removidos individualmente. A listagem mantém a ordenação e os lotes de 12 peças. A atualização usa os componentes de detalhes e as consultas existentes.
+
+## Etapa 16.4 — Cadastro e edição de peças
+
+O formulário compartilhado oferece prévia da foto com nome e tamanho do novo arquivo, paleta com nomes e tom livre, contadores de descrição e ocasiões e resumo da faixa térmica. A foto pode ser restaurada durante a edição antes de salvar. Os limites são opcionais e aceitam uma casa decimal. As rotas de gravação e o banco permanecem iguais.
