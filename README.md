@@ -480,3 +480,7 @@ A tela Clima mostra a faixa térmica de cada dia na mesma escala semanal. Em tel
 ## Etapa 16.6 — Sugestões de looks
 
 Em /outfits, as ocasiões se adaptam à largura disponível. Com várias sugestões, as setas percorrem os looks e os números permitem ir direto a uma combinação. As trocas são locais a cada sugestão durante a navegação no carrossel. Restaurar sugestão desfaz apenas as trocas do look exibido. A busca na janela de troca aparece a partir de três alternativas. O aviso de chuva usa a previsão já calculada pelo aplicativo. O algoritmo, a persistência e os componentes compartilhados da galeria e da paleta permanecem iguais.
+
+## Etapa 16.7 — Montador de looks
+
+Em /outfits/new, selecione um espaço do look para filtrar o closet ou use o atalho para peça única. A galeria destaca as peças em uso e indica se a ação vai adicionar, trocar ou remover. A barra de revisão mostra a última mudança e permite desfazer uma ação ou voltar à prévia. Ao substituir uma peça única por uma parte de cima ou de baixo, complete a combinação antes de salvar. Durante a edição, é possível cancelar mesmo com a seleção incompleta.
