@@ -1,0 +1,97 @@
+.vv-build { container: builder / inline-size; }
+.vv-build :is(button,a):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.vv-build button:enabled { cursor: pointer; }
+.vv-build #preview { scroll-margin-top: 1.5rem; }
+.vv-layout, .vv-catalog-grid, .vv-search-fields {
+  display: grid;
+  gap: .875rem;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+}
+.vv-layout[data-slots="4"] { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.vv-search-fields { grid-template-columns: minmax(0,2fr) repeat(2,minmax(0,1fr)); }
+.vv-search-fields input { padding-left: 2.5rem; }
+.vv-search-fields select { text-overflow: ellipsis; }
+.vv-layout > div[data-filled=true], .vv-catalog-grid > button[aria-pressed=true] {
+  border-color: var(--primary);
+  background: color-mix(in srgb,var(--primary) 6%,var(--card));
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.vv-layout > div[data-filled=false] {
+  border-color: color-mix(in srgb,var(--primary) 32%,var(--border));
+}
+.vv-builder-photo, .vv-empty {
+  background-image: linear-gradient(140deg,color-mix(in srgb,var(--secondary) 60%,transparent),transparent);
+  overflow: hidden;
+}
+.vv-builder-photo img { padding: .3rem; }
+.vv-harmony {
+  border-radius: 1rem;
+  border: 1px solid var(--vv-line);
+  background: color-mix(in srgb,var(--primary) 4%,var(--card));
+  padding: .875rem 1rem;
+}
+.vv-harmony > div { margin: 0; }
+.vv-harmony > div > span:first-child { font-size: .875rem; font-weight: 600; }
+.vv-harmony > div > span:not(:first-child) { background: var(--card); padding: .35rem .7rem; }
+.vv-harmony span[aria-hidden] { width: 1.125rem; height: 1.125rem; }
+.vv-complete[data-ready=true] { color: var(--primary); font-weight: 500; }
+.vv-review {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: .25rem 1rem;
+  padding: .375rem .875rem;
+  border: 1px solid var(--vv-line);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--vv-shadow);
+}
+@media (min-height: 34rem) {
+  .vv-review { position: sticky; top: .5rem; z-index: 5; }
+}
+.vv-catalog-grid > button { scroll-margin-block: 8rem 1rem; }
+.vv-piece-action { width: 100%; justify-content: center; padding: .625rem .25rem; border-radius: .75rem; background: var(--secondary); color: var(--secondary-foreground); }
+.vv-catalog-grid button[aria-pressed=true] .vv-piece-action { color: var(--primary); background: var(--card); }
+@container builder (max-width: 49rem) {
+  .vv-catalog-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .vv-layout, .vv-catalog-grid { gap: .625rem; }
+  .vv-search-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .625rem; }
+  .vv-search-fields label { grid-column: 1/-1; }
+}
+@container builder (max-width: 40rem) {
+  .vv-layout[data-slots="5"] { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .vv-layout[data-slots="5"] > div { grid-column: span 2; }
+  .vv-layout[data-slots="5"] > div:nth-child(-n+2) { grid-column: span 3; }
+  .vv-layout[data-slots="4"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vv-catalog-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@container builder (max-width: 32rem) {
+  .vv-review { grid-template-columns: minmax(0,1fr); padding-top: .625rem; gap: 0; }
+  .vv-review > div { justify-content: space-between; }
+  .vv-review > div a { margin-left: auto; }
+  .vv-catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vv-types { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vv-types button { padding-inline: .375rem; font-size: .8125rem; }
+  .vv-types button:first-child { grid-column: 1/-1; }
+  .vv-harmony > div > span:first-child { width: 100%; }
+}
+@container builder (max-width: 22rem) {
+  .vv-layout[data-slots="5"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vv-layout[data-slots="5"] > div:nth-child(n) { grid-column: span 1; }
+  .vv-layout[data-slots="5"] > div:last-child { grid-column: 1/-1; }
+  .vv-layout[data-slots="5"] > div:last-child > button:first-child {
+    display: grid;
+    grid-template-columns: 4rem minmax(0,1fr);
+    align-items: center;
+    column-gap: .625rem;
+    padding-right: 2.5rem;
+  }
+  .vv-layout[data-slots="5"] > div:last-child > button:first-child > span:first-child { grid-row: span 2; }
+  .vv-search-fields { grid-template-columns: minmax(0,1fr); }
+  .vv-catalog-grid > button { overflow-wrap: anywhere; }
+  .vv-review > div { gap: .25rem; }
+  .vv-review > div > :is(a,button) { font-size: .8125rem; }
+}
