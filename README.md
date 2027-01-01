@@ -476,3 +476,7 @@ O formulário compartilhado oferece prévia da foto com nome e tamanho do novo a
 ## Etapa 16.5 — Clima e previsão do tempo
 
 A tela Clima mostra a faixa térmica de cada dia na mesma escala semanal. Em telas compactas, cada dia ocupa uma linha. A seleção de horário exibe a sensação térmica e um atalho para a sugestão correspondente. A busca de cidades indica o andamento da gravação. Os horários usam a hora local da cidade. A integração meteorológica, o cálculo dos looks e as regras de registro de uso permanecem iguais.
+
+## Etapa 16.6 — Sugestões de looks
+
+Em /outfits, as ocasiões se adaptam à largura disponível. Com várias sugestões, as setas percorrem os looks e os números permitem ir direto a uma combinação. As trocas são locais a cada sugestão durante a navegação no carrossel. Restaurar sugestão desfaz apenas as trocas do look exibido. A busca na janela de troca aparece a partir de três alternativas. O aviso de chuva usa a previsão já calculada pelo aplicativo. O algoritmo, a persistência e os componentes compartilhados da galeria e da paleta permanecem iguais.
