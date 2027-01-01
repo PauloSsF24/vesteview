@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Logo } from "@/components/brand/logo"
 import { Sidebar } from "@/components/navigation/sidebar"
-import { ThemeSwitcher } from "@/components/theme/theme-switcher"
+import "./workspace.css"
 import { profileInfo } from "./account"
 
 export const metadata = { robots: { index: false } }
@@ -22,14 +22,11 @@ type Props = { children: ReactNode }
 async function Workspace({ children }: Props) {
   const {name,avatar} = await profileInfo()
   return (
-    <div className="min-h-dvh lg:flex">
+    <div className="vv-workspace">
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-card focus:p-3">Pular para o conteúdo</a>
-      <Notifications />
+      <div className="absolute"><Notifications /></div>
       <Sidebar name={name} avatar={avatar} logoutAction={logout} />
-      <div className="min-w-0 flex-1">
-        <div className="flex justify-end px-4 py-4 sm:px-8"><ThemeSwitcher /></div>
-        <main id="content" className="mx-auto max-w-6xl px-5 pb-12 sm:px-8 lg:pt-6">{children}</main>
-      </div>
+      <main id="content" tabIndex={-1} className="vv-main">{children}</main>
     </div>
   )
 }

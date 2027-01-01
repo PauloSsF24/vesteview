@@ -1,0 +1,138 @@
+/* Escopo privado. A paleta continua em vesteview.css. */
+.vv-workspace {
+  --vv-gutter: clamp(1rem, 3vw, 2.5rem);
+  --vv-max: 72rem;
+  --vv-line: color-mix(in srgb, var(--border) 85%, transparent);
+  --vv-shadow: 0 2px 5px rgb(30 12 56 / .025), 0 10px 30px rgb(30 12 56 / .025);
+  --vv-surface: 1.5rem;
+  --vv-control: .875rem;
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  background: color-mix(in srgb, var(--background) 97%, var(--primary));
+  color: var(--foreground);
+}
+.vv-main, .vv-top-inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--vv-max);
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: var(--vv-gutter);
+}
+.vv-main {
+  grid-row: 2;
+  padding-block: clamp(1.5rem, 3vw, 2.75rem) calc(3rem + env(safe-area-inset-bottom));
+}
+.vv-top {
+  min-width: 0;
+  grid-row: 1;
+  border-bottom: 1px solid var(--vv-line);
+  background: color-mix(in srgb, var(--card) 84%, transparent);
+}
+.vv-top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .625rem;
+  min-height: 4.75rem;
+  padding-block: .625rem;
+}
+.vv-themes { flex-shrink: 0; }
+.vv-themes [role="group"] {
+  display: inline-flex;
+  vertical-align: middle;
+  gap: .125rem;
+  border-radius: 999px;
+  padding: .25rem;
+  background: var(--muted);
+  border-color: var(--vv-line);
+}
+.vv-themes button {
+  border-radius: 999px;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.vv-themes button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgb(26 10 54 / .1);
+}
+.vv-panel {
+  scrollbar-width: thin;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+.vv-link[aria-current] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.vv-link svg { stroke-width: 1.75; }
+.vv-main :where(h1,h2,h3) { overflow-wrap: anywhere; text-wrap: balance; }
+.vv-main :where(h1) {
+  font-size: clamp(1.625rem, 1.1rem + 1.05vw, 2.125rem);
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  font-weight: 650;
+}
+.vv-main :where(.rounded-3xl.border.bg-card:not(dialog)) {
+  border-color: var(--vv-line);
+  border-radius: var(--vv-surface);
+  box-shadow: var(--vv-shadow);
+}
+.vv-main :where(input:not([type]), input[type="text"], input[type="password"], input[type="email"], input[type="search"], input[type="date"], input[type="number"], select, textarea):where(.border) {
+  border-color: color-mix(in srgb, var(--input) 54%, var(--border));
+  border-radius: var(--vv-control);
+}
+.vv-main :where(input, select, textarea)[aria-invalid="true"] { border-color: var(--destructive); }
+.vv-main :where(button,a).rounded-full.bg-primary {
+  font-weight: 550;
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.vv-workspace :where(button:enabled,summary) { cursor: pointer; }
+.vv-workspace :where(button:disabled) { cursor: not-allowed; }
+.vv-workspace :where(a,button,summary,input,select,textarea,[tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.vv-main dialog {
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.vv-workspace dialog::backdrop {
+  background: rgb(12 7 24 / .53);
+  backdrop-filter: blur(3px);
+}
+.vv-workspace:has(.vv-drawer[open]) { overscroll-behavior: contain; }
+.vv-drawer { overscroll-behavior: contain; }
+@media (min-width: 64rem) {
+  .vv-workspace { grid-template-columns: auto minmax(0,1fr); }
+  .vv-rail { grid-column: 1; grid-row: 1 / 3; align-self: start; }
+  .vv-top,.vv-main { grid-column: 2; }
+}
+@media (max-width: 39.999rem) {
+  .vv-workspace { --vv-surface: 1.25rem; }
+  .vv-top-inner { min-height: 4.25rem; padding: .5rem .75rem; gap: .375rem; }
+  .vv-themes button { width: 2.75rem; padding: 0; }
+  .vv-main :where(input,select,textarea):where(.border) { font-size: 1rem; }
+}
+@media (max-height: 52rem) {
+  .vv-links { margin-top: .875rem; }
+  .vv-link { height: 2.75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vv-workspace :where(button,a,select,input,textarea) {
+    transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+}
+@media (hover: hover) {
+  .vv-main :where(button:enabled,a).rounded-full.bg-primary:hover {
+    background-color: color-mix(in srgb, var(--primary) 92%, var(--foreground));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vv-workspace :where(button,a,input,select,textarea,.vv-rail,.vv-link svg) { transition: none; }
+}
