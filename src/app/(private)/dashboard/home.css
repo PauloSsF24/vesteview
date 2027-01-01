@@ -1,0 +1,86 @@
+.vv-home {
+  container: home / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.vv-welcome, .vv-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.vv-welcome h1 {
+  font-size: clamp(1.55rem, 4cqi, 2.25rem);
+  line-height: 1.16;
+}
+.vv-editorial { min-height: clamp(5rem, 23cqi, 7rem); }
+.vv-editorial img { object-position: center 42%; }
+.vv-overview { gap: 1rem; align-items: start; }
+.vv-climate, .vv-look, .vv-counts { min-width: 0; }
+.vv-climate { container: climate / inline-size; }
+.vv-look { container: look / inline-size; }
+.vv-today {
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--secondary) 62%, transparent), transparent);
+}
+.vv-conditions, .vv-hours, .vv-counts > section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+}
+.vv-conditions > div { display: flex; flex-direction: column; justify-content: space-between; }
+.vv-hours { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vv-hours time { display: block; }
+.vv-hours:has(time span) time { min-height: 2rem; }
+.vv-hours time span { display: block; margin: 0; color: var(--muted-foreground); }
+.vv-counts > section > a {
+  min-width: 0;
+  flex-direction: column;
+  gap: .25rem;
+  text-align: center;
+  padding: .85rem .25rem;
+  overflow-wrap: anywhere;
+}
+.vv-counts > section > a span { order: 1; font-size: .75rem; line-height: 1rem; }
+.vv-look > section > .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+}
+.vv-look > section > .grid > button > span:first-child {
+  height: clamp(7.5rem, 29cqi, 10.5rem);
+}
+.vv-look > section > a[href="/outfits"] {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+@container home (min-width: 43rem) {
+  .vv-welcome { grid-template-columns: 1.2fr 1fr; }
+}
+@container home (min-width: 54rem) {
+  .vv-overview {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    grid-template-areas: "weather look" "stats look";
+    grid-template-rows: min-content 1fr;
+  }
+  .vv-climate { grid-area: weather; }
+  .vv-look { grid-area: look; }
+  .vv-counts { grid-area: stats; }
+}
+@container climate (max-width: 22rem) {
+  .vv-hours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vv-conditions dt { flex-direction: column; align-items: flex-start; }
+}
+@container look (max-width: 27rem) {
+  .vv-look > section > .grid:has(> button:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container look (min-width: 27.01rem) and (max-width: 33rem) {
+  .vv-look > section > .grid:has(> button:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container home (max-width: 22rem) {
+  .vv-welcome > div:first-child { padding: 1rem; }
+  .vv-welcome a { padding-inline: .55rem; font-size: .8125rem; }
+  .vv-welcome a + a { padding-inline: 0; }
+  .vv-welcome div:has(> a) { column-gap: .5rem; }
+  .vv-look > section, .vv-today { padding: 1rem; }
+}
