@@ -1,5 +1,6 @@
 "use client"
 
+import { weeklyScale } from "./range"
 import { keyOf } from "@/lib/vesteview/favorite-key"
 import { FavoriteButton } from "@/components/dashboard/favorite-button"
 import Link from "next/link"
@@ -15,7 +16,7 @@ import type { Plan } from "@/lib/vesteview/plan-looks"
 
 const card = "min-w-0 rounded-3xl border bg-card p-5 sm:p-7"
 const choice = "flex shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border text-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
-const arrow = "grid size-10 cursor-pointer place-items-center rounded-full border hover:bg-muted"
+const arrow = "grid size-11 cursor-pointer place-items-center rounded-full border hover:bg-muted"
 function sky(code: number, light: boolean) {
   const snow = (code >= 71 && code <= 77) || code === 85 || code === 86
   const icon = code >= 95 ? CloudLightning : snow ? Snowflake : code >= 51 ? CloudRain :
@@ -40,9 +41,9 @@ function Landscape({ h }: { h: Hour }) {
 
 function Headline({ h, city, now }: { h: Hour; city: string; now: boolean }) {
   const { icon:Icon, background } = sky(h.code,h.daylight)
-  return <div className={"relative isolate flex min-h-56 items-center justify-between gap-2 overflow-hidden rounded-3xl bg-linear-to-br p-5 text-white sm:p-8 " + background}>
+  return <div className={"vv-sky relative isolate flex min-h-56 items-center justify-between gap-2 overflow-hidden rounded-3xl bg-linear-to-br p-5 text-white sm:p-8 " + background}>
     <Landscape h={h} />
-    <div className="relative space-y-3">
+    <div className="relative min-w-0 space-y-3">
       <p className="text-xs font-semibold tracking-widest text-violet-100 uppercase">{now ? "Agora" : "Previsão"} · {localDate(h.time)} · {h.time.slice(11,16)}</p>
       <h2 className="flex items-center gap-2 font-medium wrap-anywhere"><MapPin size={17} className="shrink-0" />{city}</h2>
       <div className="text-4xl font-semibold tracking-tight sm:text-6xl">{degrees(h.temp)}</div>
@@ -56,6 +57,7 @@ export function Planner({ weather:w, plan }: { weather: Forecast; plan: Plan | n
   const [selected, setSelected] = useState(w.time)
   const rail = useRef<HTMLDivElement>(null)
   const hours = points(w)
+  const scale = weeklyScale(w.days)
   const h = hours.find(hour => hour.time === selected) ?? hours[0]
   const now = h.time === w.time
   const date = h.time.slice(0,10)
@@ -82,37 +84,40 @@ export function Planner({ weather:w, plan }: { weather: Forecast; plan: Plan | n
     if (row) row.scrollBy({left:direction*row.clientWidth*0.8})
   }
   return <div className="space-y-5">
-    <div className="grid min-w-0 gap-4 xl:grid-cols-[1.2fr_1fr]">
+    <div className="vv-weather-top">
       <Headline h={h} now={now} city={w.city} />
-      <dl className="grid grid-cols-2 gap-4 rounded-3xl border bg-card p-5 sm:grid-cols-3 sm:p-6">
+      <dl className="vv-readings rounded-3xl border bg-card">
         {([[Droplets,"Umidade",percent(h.humidity)],[Wind,"Vento",h.wind === null ? "—" : Math.round(h.wind)+" km/h"],
-          [CloudRain,"Chuva por hora",percent(h.rain)],[Sun,"UV máximo do dia",day.uv === null ? "—" : String(day.uv).replace(".",",")],
+          [CloudRain,"Chance de chuva",percent(h.rain)],[Sun,"UV máximo do dia",day.uv === null ? "—" : String(day.uv).replace(".",",")],
           [Sunrise,"Nascer do sol",day.sunrise ?? "—"],[Sunset,"Pôr do sol",day.sunset ?? "—"]] as const).map(([Icon,label,value]) =>
-          <div key={label} className="self-center"><dt className="text-xs text-muted-foreground"><Icon size={19} className="mb-2 text-primary" />{label}</dt>
+          <div key={label} className="min-w-0"><dt className="text-xs text-muted-foreground"><Icon size={19} className="mb-2 text-primary" />{label}</dt>
             <dd className="mt-1 font-semibold">{value}</dd></div>)}
       </dl>
     </div>
     <section className={card}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Planeje sua semana</h2>
-        <button className="min-h-10 cursor-pointer text-sm font-medium text-primary hover:underline" onClick={() => choose(w.time)}>Voltar para agora</button>
+        <button className="min-h-11 cursor-pointer text-sm font-medium text-primary hover:underline" onClick={() => choose(w.time)}>Voltar para agora</button>
       </div>
-      <div className="grid grid-cols-2 gap-2 min-[480px]:grid-cols-4 md:grid-cols-7" role="group" aria-label="Escolher dia">
+      <div className="vv-week" role="group" aria-label="Escolher dia">
         {w.days.map((d,i) => {
           const Icon = sky(d.code,true).icon
           const first = defaultHour(hours,d.date)
           return <button key={d.date} aria-pressed={date === d.date} disabled={!first}
             onClick={() => first && choose(first.time)} title={describe(d.code)}
-            className={choice + " min-w-0 px-1 py-3 disabled:cursor-default disabled:opacity-50"}>
-            <strong>{i === 0 ? "Hoje" : weekday(d.date)}</strong>
-            <span className="text-xs">{localDate(d.date)}</span>
+            className={choice + " vv-day min-w-0 px-1 py-3 disabled:cursor-default disabled:opacity-50"}>
+            <span className="vv-day-label"><strong>{i === 0 ? "Hoje" : weekday(d.date)}</strong>
+              <span className="text-xs">{localDate(d.date)}</span></span>
             <Icon size={23} className="text-primary" aria-label={describe(d.code)} />
-            <span className="text-xs">{Math.round(d.min)}° / {Math.round(d.max)}°</span>
-            <span className="inline-flex items-center gap-1 text-xs"><CloudRain size={13} />{percent(d.rain)}</span>
+            <span className="vv-range">
+              <span className="text-xs tabular-nums"><span className="sr-only">Mínima </span>{Math.round(d.min)}° <span aria-hidden>/</span> <strong><span className="sr-only">Máxima </span>{Math.round(d.max)}°</strong></span>
+              <span aria-hidden className="vv-track"><span style={scale[i]}/></span>
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs"><CloudRain aria-hidden size={13} /><span className="sr-only">Chance de chuva </span>{percent(d.rain)}</span>
           </button>
         })}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">Mínima / máxima e maior probabilidade de precipitação de cada dia. Os horários seguem o relógio da cidade.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Mínima / máxima e maior chance de chuva do dia. As barras comparam as temperaturas da semana. Horários locais da cidade.</p>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-5">
         <h3 className="font-semibold">{today ? "Próximas horas" : "Horários de " + localDate(date)}</h3>
         <div className="flex gap-2">
@@ -120,22 +125,26 @@ export function Planner({ weather:w, plan }: { weather: Forecast; plan: Plan | n
           <button type="button" aria-label="Horários seguintes" className={arrow} onClick={() => scroll(1)}><ArrowRight size={17} /></button>
         </div>
       </div>
-      <div className="relative mt-3 flex gap-2 overflow-x-auto p-1 pb-3" ref={rail} role="group" aria-label="Escolher horário">
+      <div className="vv-hour-strip relative mt-3 flex gap-2 overflow-x-auto p-1 pb-3" ref={rail} role="group" aria-label="Escolher horário">
         {visible.map(hour => {
           const Icon = sky(hour.code,hour.daylight).icon
           return <button key={hour.time} title={describe(hour.code,hour.daylight)} onClick={() => choose(hour.time)}
-            aria-pressed={h.time === hour.time} className={choice + " w-24 py-3"}>
+            aria-pressed={h.time === hour.time} className={choice + " vv-hour w-24 py-3"}>
             <span className="text-xs">{hour.time === w.time ? "Agora" : hour.time.slice(11,16)}</span>
             <span className="text-xs text-muted-foreground">{localDate(hour.time)}</span>
             <Icon size={22} aria-label={describe(hour.code,hour.daylight)} className="text-primary" />
             <strong>{degrees(hour.temp)}</strong>
-            <span className="inline-flex items-center gap-1 text-xs"><CloudRain size={14} />{percent(hour.rain)}</span>
+            <span className="inline-flex items-center gap-1 text-xs"><CloudRain aria-hidden size={14} /><span className="sr-only">Chance de chuva </span>{percent(hour.rain)}</span>
           </button>
         })}
       </div>
-      {!w.hours.length && <p role="status">A previsão por hora está indisponível.</p>}
+      {hours.length === 1 && <p role="status" className="text-sm text-muted-foreground">Sem previsão para os próximos horários. Os dados atuais continuam disponíveis.</p>}
+      <div className="vv-selected">
+        <span role="status"><strong>{now ? "Agora" : localDate(h.time)+" às "+h.time.slice(11,16)}</strong> · Sensação de {degrees(h.feels)}</span>
+        <a href="#vv-planned-look" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Ver sugestão ↓</a>
+      </div>
     </section>
-    <section className={card}>
+    <section id="vv-planned-look" tabIndex={-1} className={card}>
       <div aria-live="polite">
         <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold"><Sparkles size={20} className="text-primary" />Look para {now ? "agora" : localDate(h.time) + " às " + h.time.slice(11,16)}</h2>
         <p className="mt-2 text-sm text-muted-foreground">Sensação de {degrees(h.feels)} na saída · Tendência até {tips.until}</p>
