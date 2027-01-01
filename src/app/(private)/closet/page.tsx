@@ -5,6 +5,8 @@ import { session, getWeather } from "@/lib/vesteview/data"
 import { convertRow, type Item, type Row } from "@/lib/closet/gallery"
 import { Gallery } from "@/components/closet/gallery"
 
+import "./closet.css"
+
 export const metadata = { title: "Meu Closet" }
 
 async function todayAction() {
@@ -30,7 +32,7 @@ async function contents() {
   return { id, items }
 }
 
-const add = <Link href="/closet/new" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"><Plus size={17} />Cadastrar peça</Link>
+const add = <Link href="/closet/new" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"><Plus size={17} />Cadastrar peça</Link>
 
 async function Collection() {
   const result = await contents()
@@ -40,14 +42,14 @@ async function Collection() {
   </section>
   if (!result.items.length) return <section className="flex flex-col items-center gap-4 rounded-3xl border bg-card px-5 py-16 text-center">
     <Shirt size={72} strokeWidth={1.4} className="rounded-3xl bg-secondary p-4 text-primary" />
-    <h2 className="text-2xl font-semibold">Seu closet começa aqui</h2>
-    <p className="max-w-sm text-muted-foreground">Cadastre sua primeira peça para organizar o guarda-roupa e receber sugestões.</p>
+    <h1 className="text-2xl font-semibold">Seu closet começa aqui</h1>
+    <p className="max-w-sm text-muted-foreground">Comece com uma peça única ou combine uma parte de cima com uma de baixo para receber sugestões.</p>
     {add}
   </section>
   return <>
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div><h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Meu Closet</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Selecione uma peça para ver os detalhes.</p></div>
+        <p className="mt-2 text-sm text-muted-foreground">{result.items.length} {result.items.length === 1 ? "peça cadastrada" : "peças cadastradas"} · Selecione para ver detalhes.</p></div>
       {add}
     </header>
     <Gallery key={result.id} items={result.items} todayAction={todayAction} />
@@ -55,10 +57,10 @@ async function Collection() {
 }
 
 export default function Page() {
-  return <div className="space-y-6">
+  return <div className="vv-closet space-y-5">
     <Suspense fallback={<div role="status" className="space-y-5 motion-safe:animate-pulse">
       <div className="h-12 w-52 rounded-xl bg-muted" /><div className="h-32 rounded-3xl bg-muted" />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+      <div className="vv-shelf">
         {[1,2,3,4].map(i => <div key={i} className="aspect-[3/4] rounded-3xl bg-muted" />)}
       </div><span className="sr-only">Carregando peças…</span></div>}>
       <Collection />
