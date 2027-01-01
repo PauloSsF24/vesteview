@@ -9,6 +9,8 @@ import {
 } from "lucide-react"
 import { Avatar } from "@/components/profile/avatar"
 import { Logo } from "@/components/brand/logo"
+import { ThemeSwitcher } from "@/components/theme/theme-switcher"
+import { locationFor } from "./location"
 import { cn } from "@/lib/utils"
 
 const items = [
@@ -48,7 +50,8 @@ export function Sidebar({ name, avatar, logoutAction }: Props) {
   const stored = useSyncExternalStore(listen, read, expanded)
   const [temporary, setTemporary] = useState<boolean | null>(null)
   const compact = temporary ?? stored
-  const current = pathname === "/profile" ? "Meu perfil" : items.find(([href]) => href === pathname)?.[1] ?? "VesteView"
+  const place = locationFor(pathname)
+  const current = place.label ?? items.find(([href]) => href === pathname)?.[1] ?? "VesteView"
 
   function toggle() {
     try {
@@ -74,7 +77,7 @@ export function Sidebar({ name, avatar, logoutAction }: Props) {
     const Toggle = mobile ? X : small ? PanelLeftOpen : PanelLeftClose
     const label = mobile ? "Fechar menu" : small ? "Expandir menu" : "Recolher menu"
     return (
-      <div className="flex h-full flex-col overflow-x-hidden overflow-y-auto bg-card px-4 py-5 text-card-foreground">
+      <div className="vv-panel flex h-full flex-col overflow-x-hidden overflow-y-auto bg-card px-4 py-5 text-card-foreground">
         <div className={cn("flex items-center justify-between", small && "flex-col gap-3")}>
           <Link href="/dashboard" aria-label="VesteView, início" onClick={() => drawer.current?.close()}>
             <Logo variant={small ? "symbol" : "full"} className={small ? "w-10" : "w-36"} />
@@ -85,15 +88,15 @@ export function Sidebar({ name, avatar, logoutAction }: Props) {
             <Toggle size={20} />
           </button>
         </div>
-        <nav aria-label="Principal" className="mt-7 flex flex-1 flex-col gap-1">
+        <nav aria-label="Principal" className="vv-links mt-6 flex flex-1 flex-col gap-1">
           {items.map(([href, text, Icon]) => {
-            const active = pathname === href
+            const active = place.active === href
             return (
               <div key={href} className={href === "/my-looks" ? "mt-4 border-t pt-4" : href === "/settings" ? "mt-auto pt-6" : ""}>
                 <Link href={href} title={small ? text : undefined} aria-label={text}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={active ? (pathname===href ? "page" : "location") : undefined}
                   onClick={() => drawer.current?.close()}
-                  className={cn("group flex h-12 items-center gap-3 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                  className={cn("vv-link group flex h-12 items-center gap-3 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                     active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground")}>
                   <Icon size={20} className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110" />
                   <span className={small ? "sr-only" : ""}>{text}</span>
@@ -120,15 +123,27 @@ export function Sidebar({ name, avatar, logoutAction }: Props) {
 
   return (
     <>
-      <aside className={cn("sticky top-0 hidden h-dvh shrink-0 border-r motion-safe:transition-[width] motion-safe:duration-300 lg:block", compact ? "w-20" : "w-68")}>
+      <aside className={cn("vv-rail sticky top-0 hidden h-dvh shrink-0 border-r motion-safe:transition-[width] motion-safe:duration-300 lg:block", compact ? "w-20" : "w-68")}>
         {panel(false)}
       </aside>
-      <header className="flex items-center gap-3 border-b bg-card px-4 py-3 lg:hidden">
-        <button aria-label="Abrir menu" aria-haspopup="dialog" className={control} onClick={() => drawer.current?.showModal()}><Menu size={22} /></button>
-        <Logo className="w-32" />
+      <header className="vv-top">
+        <div className="vv-top-inner">
+          <div className="flex min-w-0 items-center gap-2 lg:hidden">
+            <button type="button" aria-label="Abrir menu" aria-haspopup="dialog" className={control} onClick={()=>drawer.current?.showModal()}><Menu size={22} /></button>
+            <Link href="/dashboard" aria-label="VesteView, início" className="min-w-0">
+              <Logo className="w-32" />
+            </Link>
+          </div>
+          <nav className="hidden min-w-0 items-center gap-3 text-sm lg:flex" aria-label="Localização">
+            <Link className="text-muted-foreground hover:text-primary" href={place.parent ?? "/dashboard"}>{place.section ?? "VesteView"}</Link>
+            <span aria-hidden className="text-muted-foreground">/</span>
+            <span aria-current="page" className="truncate font-medium">{current}</span>
+          </nav>
+          <div className="vv-themes"><ThemeSwitcher compactOnMobile /></div>
+        </div>
       </header>
       <dialog ref={drawer} aria-label="Menu de navegação"
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[94vw] bg-card backdrop:bg-black/45"
+        className="vv-drawer fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[94vw] bg-card backdrop:bg-black/45"
         onClick={event => { if (event.target === event.currentTarget) drawer.current?.close() }}>
         {panel(true)}
       </dialog>
