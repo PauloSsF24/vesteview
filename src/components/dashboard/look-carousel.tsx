@@ -4,7 +4,7 @@ import { PersonalButton } from "@/components/outfits/personal-button"
 import { FavoriteButton } from "./favorite-button"
 import { keyOf, type Favorite } from "@/lib/vesteview/favorite-key"
 import { useState } from "react"
-import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react"
+import { ArrowLeft, ArrowRight, CloudRain, Sparkles, Thermometer } from "lucide-react"
 import type { LookItem } from "@/lib/vesteview/look-selection"
 import { LookGallery } from "./look-gallery"
 import { guidance } from "@/lib/vesteview/looks"
@@ -34,7 +34,9 @@ export function LookCarousel({ slides, swaps, saved, forecast }: Props) {
   const choices=swaps ?? []
   const pieces=applySwaps(slide.items,choices.map(o=>o.piece),edits[index] ?? {})
   const ids=pieces.map(p=>p.id)
-  const changed=pieces.some((p,i)=>p.id!==slide.items[i].id)
+  const changes=pieces.filter((p,i)=>p.id!==slide.items[i].id).length
+  const changed=changes>0
+  const WeatherIcon=forecast.wet ? CloudRain : Thermometer
   const favorite=changed ? (saved ? saved.find(f=>keyOf(f.ids)===keyOf(ids)) ?? null : undefined) : slide.favorite
   const reasons=changed ? pieces.map((p,i)=>{
     const reason=choices.find(o=>o.piece.id===p.id)?.reason ?? slide.reasons[i]
@@ -51,11 +53,13 @@ export function LookCarousel({ slides, swaps, saved, forecast }: Props) {
         {index === 0 && <Sparkles size={15} aria-hidden />}
         {index === 0 ? "Sugestão principal" : "Alternativa " + index}
       </span>
-      {total > 1 && <div className="flex items-center gap-2">
+      {total > 1 && <div className="vv-pages" role="group" aria-label="Escolher sugestão">
         <button type="button" className={arrow} aria-label="Look anterior" onClick={() => move(-1)}>
           <ArrowLeft size={17} aria-hidden />
         </button>
-        <span className="min-w-12 text-center text-sm font-medium tabular-nums">{index+1} de {total}</span>
+        {slides.map((_,i)=><button key={i} type="button" className={arrow+" text-sm font-semibold tabular-nums"}
+          aria-label={"Sugestão "+(i+1)+" de "+total} aria-pressed={i===index}
+          onClick={()=>setPosition(i)}>{i+1}</button>)}
         <button type="button" className={arrow} aria-label="Próximo look" onClick={() => move(1)}>
           <ArrowRight size={17} aria-hidden />
         </button>
@@ -64,25 +68,32 @@ export function LookCarousel({ slides, swaps, saved, forecast }: Props) {
     <p className="sr-only" role="status" aria-atomic="true">
       Look {index + 1} de {total}. {pieces.map(p => p.name).join(", ")}
     </p>
-    <div key={index}>
-      <p className="mt-3 text-sm leading-6 text-muted-foreground">{message}</p>
+    <div key={index} className="vv-slide">
+      <div className="vv-guidance" data-wet={forecast.wet}>
+        <WeatherIcon size={20} aria-hidden className="mt-0.5 shrink-0 text-primary"/>
+        <div><strong className="text-sm font-semibold">{forecast.wet ? "Atenção à chuva" : "Conforto ao sair"}</strong>
+          <p className="mt-1 text-sm leading-6">{message}</p>
+        </div>
+      </div>
       {changed && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-secondary px-4 py-1 text-sm">
-        <span className="font-medium">Look personalizado</span>
+        <span className="font-medium">Look personalizado · {changes} {changes===1?"troca":"trocas"}</span>
         <button type="button" className="min-h-11 font-medium text-primary hover:underline"
           onClick={()=>setEdits(prev=>({...prev,[index]:{}}))}>Restaurar sugestão</button>
       </div>}
       {!swaps && <p role="status" className="mt-3 text-sm">Trocas indisponíveis. Atualize a página para tentar novamente.</p>}
+      <div className="vv-pieces" data-count={pieces.length}>
       <LookGallery items={pieces} large swap={!swaps ? undefined : piece=>{
         const original=slide.items.find(p=>p.role===piece.role)
         if (!original) return null
         return <SwapPicker current={piece} original={original} options={choices}
           pick={next=>setEdits(prev=>({...prev,[index]:{...prev[index],[original.id]:next.id}}))}/>
       }}/>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      </div>
+      <div className="vv-look-actions mt-5 flex flex-wrap items-center gap-2">
         <PersonalButton mode="create" ids={ids} label={slide.label}/>
         <div className="[&>div]:mt-0"><FavoriteButton key={keyOf(ids)} ids={ids} favorite={favorite} label={slide.label} occasion={slide.occasion} /></div>
       </div>
-      <LookReasons pieces={pieces} reasons={reasons} />
+      <div className="vv-explanation"><LookReasons pieces={pieces} reasons={reasons} /></div>
     </div>
   </div>
 }

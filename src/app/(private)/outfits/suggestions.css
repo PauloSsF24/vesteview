@@ -1,0 +1,106 @@
+.vv-suggestions { container: suggestions / inline-size; }
+.vv-suggestions :is(button,summary,a):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.vv-suggestions .vv-occasions a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding-block: .45rem;
+}
+.vv-occasions svg { flex-shrink: 0; }
+.vv-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  justify-content: center;
+}
+.vv-pages button[aria-pressed] { border-color: transparent; }
+.vv-pages button[aria-pressed=true] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.vv-guidance {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .875rem 1rem;
+  margin-top: 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--primary) 7%, var(--card));
+}
+.vv-guidance[data-wet=true] {
+  border-inline-start: .25rem solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+}
+.vv-pieces { container: garments / inline-size; }
+.vv-pieces > .grid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .875rem;
+}
+.vv-pieces[data-count="1"] > .grid { grid-template-columns: 1fr; }
+.vv-pieces > .grid > div { min-width: 0; }
+.vv-pieces .group[aria-haspopup] { border-radius: 1.25rem; }
+.vv-pieces .group[aria-haspopup] > span:first-child {
+  aspect-ratio: 1;
+  max-height: 19rem;
+  background: linear-gradient(145deg,var(--muted),color-mix(in srgb,var(--card) 70%,var(--secondary)));
+}
+.vv-pieces .group[aria-haspopup] > span:last-child > span:first-child:not(.w-fit) {
+  color: var(--primary);
+  font-weight: 600;
+}
+.vv-pieces .group[aria-haspopup] > span:last-child > span:last-child {
+  border-top: 1px solid var(--vv-line);
+  margin-top: auto;
+  padding-top: .6rem;
+}
+.vv-pieces > .grid > div > button:disabled { border-style: dashed; }
+.vv-look-actions { padding-block: 1rem; border-block: 1px solid var(--vv-line); }
+.vv-explanation > div { gap: .5rem; }
+.vv-explanation > div > span:first-child { font-size: .875rem; font-weight: 600; }
+.vv-explanation > div > span:not(:first-child) { padding: .4rem .75rem; font-size: .8125rem; }
+.vv-explanation > div > span > span[aria-hidden] { width: 1.1rem; height: 1.1rem; }
+.vv-explanation details[open] summary { color: var(--primary); }
+.vv-explanation details dt { color: var(--primary); }
+.vv-explanation details dd { line-height: 1.5rem; }
+.vv-suggestions .vv-swap { overscroll-behavior: contain; }
+.vv-swap .vv-option { align-items: flex-start; }
+.vv-swap .vv-option:hover { background: color-mix(in srgb,var(--primary) 4%,var(--card)); }
+@container garments (min-width: 33rem) {
+  .vv-pieces[data-count="3"] > .grid, .vv-pieces[data-count="5"] > .grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+@container garments (min-width: 45rem) {
+  .vv-pieces[data-count="4"] > .grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@container garments (min-width: 56rem) {
+  .vv-pieces[data-count="5"] > .grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
+@container garments (max-width: 26rem) {
+  .vv-pieces > .grid { gap: .625rem; }
+  .vv-pieces .group[aria-haspopup] > span:last-child { padding: .625rem; gap: .45rem; }
+  .vv-pieces .group[aria-haspopup] > span:first-child { aspect-ratio: 5/6; }
+  .vv-pieces .group[aria-haspopup] .line-clamp-2 { font-size: .875rem; }
+  .vv-pieces > .grid > div > button:not(.group) { font-size: .8125rem; gap: .3rem; }
+}
+@container garments (max-width: 18rem) {
+  .vv-pieces > .grid { grid-template-columns: minmax(0,1fr); }
+  .vv-pieces .group[aria-haspopup] > span:first-child { aspect-ratio: 4/3; }
+}
+@container suggestions (max-width: 34rem) {
+  .vv-suggestions > :is(nav,section) { padding: .875rem; }
+  .vv-suggestions > header > a { justify-content: center; width: 100%; }
+  .vv-suggestions .vv-occasions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vv-suggestions .vv-occasions a { justify-content: center; font-size: .8125rem; gap: .3rem; padding-inline: .35rem; }
+  .vv-occasions a:first-child { grid-column: 1/-1; }
+  .vv-pages { width: 100%; }
+  .vv-guidance { padding: .75rem; gap: .5rem; }
+  .vv-explanation > div > span:first-child { width: 100%; }
+}
+@media (max-width: 420px) {
+  .vv-swap .vv-option { display: grid; grid-template-columns: minmax(0,1fr); }
+  .vv-swap .vv-option > span:first-child { width: 100%; height: 7rem; }
+  .vv-swap header { position: static; }
+}
