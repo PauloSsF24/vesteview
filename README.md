@@ -484,3 +484,7 @@ Em /outfits, as ocasiões se adaptam à largura disponível. Com várias sugest�
 ## Etapa 16.7 — Montador de looks
 
 Em /outfits/new, selecione um espaço do look para filtrar o closet ou use o atalho para peça única. A galeria destaca as peças em uso e indica se a ação vai adicionar, trocar ou remover. A barra de revisão mostra a última mudança e permite desfazer uma ação ou voltar à prévia. Ao substituir uma peça única por uma parte de cima ou de baixo, complete a combinação antes de salvar. Durante a edição, é possível cancelar mesmo com a seleção incompleta.
+
+## Etapa 16.8 — Meus looks e Favoritos
+
+As coleções usam a mesma apresentação para fotos, paleta e avisos de revisão. Em Meus looks, combine busca, cor e situação com a ordenação por última alteração ou nome. Limpar filtros mantém a ordenação escolhida. Em Favoritos, a ação de remoção conserva as peças, as combinações pessoais e o histórico. Looks com peças ausentes não oferecem registro de uso.
