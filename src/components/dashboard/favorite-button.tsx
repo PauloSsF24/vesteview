@@ -12,6 +12,7 @@ type Props = {
   favorite:Favorite | null | undefined
   occasion?:string
   allowWear?:boolean
+  showRemove?:boolean
   label?:string
 }
 
@@ -22,7 +23,7 @@ export function FavoriteButton({allowWear=true,...props}:Props) {
   </div>
 }
 
-function FavoriteToggle({ids,favorite,occasion,label="Meu look"}:Props) {
+function FavoriteToggle({ids,favorite,occasion,showRemove,label="Meu look"}:Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useId()
   const [pending,start] = useTransition()
@@ -35,7 +36,7 @@ function FavoriteToggle({ids,favorite,occasion,label="Meu look"}:Props) {
       onClick={() => {setName(label.slice(0,80));setError("");dialog.current?.showModal()}}
       className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary">
       <Heart size={17} className="text-primary" fill={favorite ? "currentColor" : "none"} aria-hidden />
-      {favorite ? "Nos favoritos" : "Favoritar look"}
+      {favorite ? (showRemove ? "Remover dos favoritos" : "Nos favoritos") : "Favoritar look"}
     </button>
     <dialog ref={dialog} aria-labelledby={title} onCancel={e=>{if(pending)e.preventDefault()}}
       className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md rounded-3xl border bg-card p-6 text-card-foreground shadow-xl backdrop:bg-black/50">

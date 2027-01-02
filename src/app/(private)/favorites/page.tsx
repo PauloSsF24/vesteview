@@ -4,9 +4,9 @@ import { Heart, Plus } from "lucide-react"
 import { favorites } from "@/lib/vesteview/favorites"
 import { session } from "@/lib/vesteview/data"
 import { convertRow, type Row } from "@/lib/closet/gallery"
-import { LookGallery } from "@/components/dashboard/look-gallery"
+import { LookSummary } from "@/components/outfits/look-summary"
 import { FavoriteButton } from "@/components/dashboard/favorite-button"
-import { LookReasons } from "@/components/dashboard/look-reasons"
+import "@/components/outfits/collections.css"
 
 export const metadata = { title: "Favoritos" }
 type Props = {searchParams:Promise<{pagina?:string | string[]}>}
@@ -16,10 +16,10 @@ const failure = <p role="alert" className={card}>Não foi possível carregar seu
 async function Collection({searchParams}:Props) {
   const [list,params,{db,id}] = await Promise.all([favorites(),searchParams,session()])
   if (!list) return failure
-  if (!list.length) return <section className={card+" py-14 text-center"}>
-    <Heart size={34} className="mx-auto text-primary" />
-    <h2 className="mt-5 text-xl font-semibold">Guarde seu primeiro look</h2>
-    <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">Toque no coração em uma sugestão para encontrar a combinação aqui.</p>
+  if (!list.length) return <section className={card+" vv-collection-empty text-center"}>
+    <Heart aria-hidden size={34} className="mx-auto text-primary" />
+    <h2 className="mt-5 text-xl font-semibold">Seus favoritos aparecerão aqui</h2>
+    <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">Toque em “Favoritar look” nas sugestões ou em Meus looks para guardar uma combinação aqui.</p>
     <Link href="/outfits" className="mt-6 inline-flex rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground">Explorar sugestões</Link>
   </section>
   const pages = Math.ceil(list.length/8)
@@ -41,25 +41,23 @@ async function Collection({searchParams}:Props) {
     return [row.id,{...item,role:item.category,slot:category?.slot ?? ""}] as const
   }))
   return <>
-    <p className="text-sm text-muted-foreground">{list.length === 1 ? "1 look salvo" : list.length+" looks salvos"} · Mais recentes primeiro</p>
-    <div className="grid gap-5 lg:grid-cols-2">
+    <p className="text-sm text-muted-foreground">{list.length === 1 ? "1 favorito" : list.length+" favoritos"} · Mais recentes primeiro</p>
+    <div className="vv-collection-grid">
       {batch.map(entry=>{
         const pieces = entry.ids.flatMap(key=>catalog.get(key) ?? []).sort((a,b)=>order.indexOf(a.slot)-order.indexOf(b.slot))
         const slots = new Set(pieces.map(p=>p.slot))
         const incomplete = !slots.has("full_body") && !(slots.has("top") && slots.has("bottom"))
-        return <article key={entry.id} className={card}>
-          <h2 className="text-lg font-semibold wrap-anywhere">{entry.name}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{pieces.length === 1 ? "1 peça" : pieces.length+" peças"}</p>
-          {incomplete && <p className="mt-3 rounded-xl bg-secondary p-3 text-sm text-secondary-foreground">Look incompleto. Algumas peças podem ter sido removidas do closet.</p>}
-          {!!pieces.length && <>
-            <LookGallery items={pieces} large={false} />
-            <LookReasons pieces={pieces} reasons={[]} paletteOnly />
-          </>}
-          <FavoriteButton allowWear={!incomplete && pieces.length === entry.ids.length} favorite={entry} ids={entry.ids} />
+        const missing = pieces.length !== entry.ids.length
+        return <article key={entry.id} className={card+" vv-collection-card"}>
+          <LookSummary name={entry.name} pieces={pieces} favorite
+            warning={incomplete || missing ? "Há peças ausentes ou incompatíveis. O registro de uso está indisponível para esta combinação." : undefined}/>
+          <div className="vv-collection-actions">
+            <FavoriteButton showRemove allowWear={!incomplete && !missing} favorite={entry} ids={entry.ids} />
+          </div>
         </article>
       })}
     </div>
-    {pages>1 && <nav aria-label="Páginas de favoritos" className="flex items-center justify-center gap-5 text-sm">
+    {pages>1 && <nav aria-label="Páginas de favoritos" className="vv-collection-pages flex flex-wrap items-center justify-center gap-3 text-sm">
       {page>1 && <Link href={"/favorites?pagina="+(page-1)}>← Anterior</Link>}
       <span>{page} de {pages}</span>
       {page<pages && <Link href={"/favorites?pagina="+(page+1)}>Próxima →</Link>}
@@ -68,10 +66,11 @@ async function Collection({searchParams}:Props) {
 }
 
 export default function Favorites({searchParams}:Props) {
-  return <div className="space-y-5">
+  return <div className="vv-collections space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-3xl font-semibold tracking-tight">Favoritos</h1>
-      <Link href="/outfits" className="inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-medium hover:bg-secondary"><Plus size={16}/>Ver sugestões</Link>
+      <div><h1 className="text-3xl font-semibold tracking-tight">Favoritos</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Remover um favorito mantém as peças, os looks salvos e o histórico.</p></div>
+      <Link href="/outfits" className="inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-medium hover:bg-secondary"><Plus size={16} aria-hidden/>Ver sugestões</Link>
     </header>
     <Suspense fallback={<p role="status">Carregando favoritos…</p>}><Collection searchParams={searchParams}/></Suspense>
   </div>

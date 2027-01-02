@@ -2,13 +2,12 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Pencil } from "lucide-react"
+import { Pencil, Search } from "lucide-react"
 import { options } from "@/lib/closet/gallery"
 import { keyOf, type Favorite } from "@/lib/vesteview/favorite-key"
 import { matchesLook, resolveLook, type Garment, type Personal } from "@/lib/vesteview/personal"
 import { FavoriteButton } from "@/components/dashboard/favorite-button"
-import { LookGallery } from "@/components/dashboard/look-gallery"
-import { LookReasons } from "@/components/dashboard/look-reasons"
+import { LookSummary } from "./look-summary"
 import { PersonalButton } from "./personal-button"
 
 const card="min-w-0 rounded-3xl border bg-card p-4 sm:p-6"
@@ -19,6 +18,7 @@ export function Collection({looks,items,saved}:{looks:Personal[];items:Garment[]
   const [query,setQuery]=useState("")
   const [color,setColor]=useState("")
   const [status,setStatus]=useState("")
+  const [alpha,setAlpha]=useState(false)
   const [limit,setLimit]=useState(8)
   const catalog=new Map(items.map(p=>[p.id,p] as const))
   const favorites=saved && new Map(saved.map(f=>[keyOf(f.ids),f] as const))
@@ -30,6 +30,8 @@ export function Collection({looks,items,saved}:{looks:Personal[];items:Garment[]
   }).filter(({look,pieces,repair,favorite})=>
     matchesLook(look.name,pieces,query,color) &&
     (!status || (status==="favorites" ? !!favorite : repair)))
+  if (alpha) rows.sort((a,b)=>a.look.name.localeCompare(b.look.name,"pt-BR",{numeric:true,sensitivity:"base"}))
+  const filtered=Boolean(query || status || color)
   function clear() {
     setQuery("")
     setColor("")
@@ -37,9 +39,11 @@ export function Collection({looks,items,saved}:{looks:Personal[];items:Garment[]
     setLimit(8)
   }
   return <>
-    <div className={card+" grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]"}>
-      <input type="search" aria-label="Buscar por look ou peça" placeholder="Buscar por look ou peça" className={field}
-        value={query} onChange={e=>{setQuery(e.target.value);setLimit(8)}}/>
+    <div className={card+" vv-collection-filters"}>
+      <label className="relative min-w-0">
+        <Search aria-hidden size={17} className="pointer-events-none absolute top-3.5 left-3 text-muted-foreground"/>
+        <input type="search" aria-label="Buscar por look ou peça" placeholder="Buscar por look ou peça" className={field}
+        value={query} onChange={e=>{setQuery(e.target.value);setLimit(8)}}/></label>
       <select aria-label="Filtrar por cor" className={field} value={color} onChange={e=>{setColor(e.target.value);setLimit(8)}}>
         <option value="">Todas as cores</option>
         {color && !colors.includes(color) && <option>{color}</option>}
@@ -50,24 +54,30 @@ export function Collection({looks,items,saved}:{looks:Personal[];items:Garment[]
         <option value="favorites" disabled={!saved}>Nos favoritos</option>
         <option value="repair">Revisar peças</option>
       </select>
-      <button type="button" className="min-h-11 text-sm font-medium text-primary hover:underline" onClick={clear}>Limpar filtros</button>
+      <select aria-label="Ordenar looks" className={field} value={alpha?"name":"recent"}
+        onChange={e=>{setAlpha(e.target.value==="name");setLimit(8)}}>
+        <option value="recent">Últimas alterações</option>
+        <option value="name">Nome de A a Z</option>
+      </select>
     </div>
-    <p role="status" className="text-sm text-muted-foreground">{rows.length===1 ? "1 look encontrado" : rows.length+" looks encontrados"}</p>
-    {!rows.length && <div className={card}>Tente outro nome ou <button className="text-primary hover:underline" onClick={clear}>limpe os filtros</button>.</div>}
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <p role="status" className="text-muted-foreground">{rows.length} de {looks.length} {looks.length===1 ? "look" : "looks"}</p>
+      {filtered && <button type="button" className="min-h-11 text-sm font-medium text-primary hover:underline" onClick={clear}>Limpar filtros</button>}
+    </div>
+    {!rows.length && <section className={card+" text-center"}>
+      <h2 className="text-lg font-semibold">Nenhuma combinação encontrada</h2>
+      <p className="my-2 text-sm text-muted-foreground">Tente outro nome ou ajuste os filtros de cor e situação.</p>
+      <button className={button} onClick={clear}>Mostrar todos os looks</button>
+    </section>}
+    <div className="vv-collection-grid">
       {rows.slice(0,limit).map(({look,pieces,repair,favorite})=>{
         const tiles=pieces.map(p=>({...p,role:p.category}))
-        return <article className={card+" flex flex-col"} key={look.id}>
-          <h2 className="text-lg font-semibold wrap-anywhere">{look.name}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{pieces.length===1 ? "1 peça" : pieces.length+" peças"}</p>
-          {repair && <p className="mt-3 rounded-xl bg-secondary p-3 text-sm">Uma peça saiu do closet ou mudou de categoria. Edite o look para revisar a combinação.</p>}
-          {!!tiles.length && <>
-            <LookGallery items={tiles} large={false}/>
-            <LookReasons pieces={tiles} reasons={[]} paletteOnly/>
-          </>}
-          {!repair && <FavoriteButton ids={look.piece_ids} favorite={favorite} label={look.name}/>}
-          <div className="mt-auto pt-5">
-            <div className="flex flex-wrap gap-2 border-t pt-4">
+        return <article className={card+" vv-collection-card"} key={look.id}>
+          <LookSummary name={look.name} pieces={tiles} favorite={!!favorite}
+            warning={repair?"Uma peça saiu do closet ou mudou de categoria. Edite o look para revisar a combinação.":undefined}/>
+          <div className="vv-collection-actions">
+            {!repair && <FavoriteButton ids={look.piece_ids} favorite={favorite} label={look.name}/>}
+            <div className="vv-manage flex flex-wrap gap-2 border-t pt-4">
               <Link href={"/outfits/new?editar="+look.id} className={button}><Pencil size={15} aria-hidden/>Editar look</Link>
               {!repair && <PersonalButton mode="copy" look={look}/>}
               <PersonalButton mode="delete" look={look}/>
