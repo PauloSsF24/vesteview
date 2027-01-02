@@ -492,3 +492,7 @@ As coleções usam a mesma apresentação para fotos, paleta e avisos de revisã
 ## Etapa 16.9 — Histórico de looks
 
 O histórico agrupa registros por data de uso, com os mais recentes primeiro. Datas e períodos seguem o horário de Brasília. Os atalhos incluem o mês atual, 7, 30 ou 90 dias e todo o histórico. A busca considera os nomes registrados na data do uso. Fotos e paleta mostram as peças atuais. Cada ponto representa um uso, até três pontos por dia. Selecione um dia para restringir a lista sem alterar os indicadores do período. Se a busca ou o período não tiver equivalente em Estatísticas, o link abre a visão geral.
+
+## Etapa 16.10 — Estatísticas e gráficos
+
+A tela exibe frequência semanal, cobertura do closet atual, participação das peças nos usos e as cinco combinações mais usadas. Selecione uma barra para ver a porcentagem e as datas do dia da semana. Cada data abre o Histórico. Na paleta, selecione uma cor para destacar sua proporção no closet atual. Favoritos atuais e distribuição de cores independem do período. Uma combinação pode conter várias peças, então as porcentagens de uso das peças não precisam somar 100%.
