@@ -28,7 +28,7 @@ export function StyleForm({initial}: {initial:string[]}) {
       {options.map((option,i) => {
         const chosen = i ? values.includes(prefix+option) : rest.length === values.length
         return <button type="button" key={option} aria-pressed={chosen} className={pill+(chosen ? active : "hover:bg-muted")}
-          onClick={() => change(i ? [...rest,prefix+option] : rest)}>{option}</button>
+          onClick={() => change(i ? [...rest,prefix+option] : rest)}>{chosen && <Check size={16} aria-hidden />}{option}</button>
       })}
     </div>
   }
@@ -54,7 +54,7 @@ export function StyleForm({initial}: {initial:string[]}) {
       <section className={card}>
         <h2 className={title}><Shirt className="text-primary" size={20} />Meu estilo</h2>
         <p className="mt-2 text-sm text-muted-foreground">Escolha quantos estilos quiser. Eles ajudam a decidir entre peças igualmente adequadas ao clima.</p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="vv-style-options mt-5 grid gap-3">
           {styles.map(([name,description]) => {
             const token = "estilo:"+name
             const selected = values.includes(token)
@@ -69,9 +69,10 @@ export function StyleForm({initial}: {initial:string[]}) {
       </section>
       <section className={card}>
         <h2 className={title}><Palette className="text-primary" size={20} />Minha paleta</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Escolha os tons que prefere e ajuste cada cor abaixo.</p>
         {group("Preferência de tons","paleta:",palettes)}
         <p className="mt-5 text-sm text-muted-foreground">Cores marcadas para evitar ainda podem aparecer quando faltam opções compatíveis.</p>
-        <div className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+        <div className="vv-color-options mt-3 grid gap-x-6 gap-y-2">
           {colors.map(color => {
             const favorite = "favorita:"+color, avoid = "evitar:"+color
             const current = values.includes(favorite) ? favorite : values.includes(avoid) ? avoid : ""
@@ -90,10 +91,11 @@ export function StyleForm({initial}: {initial:string[]}) {
       </section>
       <section className={card}>
         <h2 className={title}><Thermometer className="text-primary" size={20} />Conforto térmico</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Como você costuma sentir a temperatura?</p>
         {group("Sensibilidade térmica","conforto:",comfort)}
         <p className="mt-4 text-sm text-muted-foreground">Ajustamos a estimativa de conforto em até 2 °C. A previsão e os limites que você definiu para cada peça permanecem iguais.</p>
       </section>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="vv-account-actions flex flex-wrap items-center justify-between gap-3">
         <button type="button" className={pill+"hover:bg-muted"} onClick={() => change([])}>Restaurar padrão</button>
         <button type="submit" disabled={!dirty || pending} className={pill+"bg-primary text-primary-foreground disabled:opacity-50"}>{pending ? "Salvando…" : "Salvar preferências"}</button>
       </div>

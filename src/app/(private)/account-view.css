@@ -1,0 +1,117 @@
+.vv-account {
+  --account-tint: color-mix(in srgb, var(--primary) 7%, var(--card));
+  --account-edge: color-mix(in srgb, var(--primary) 24%, var(--border));
+  container: account / inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vv-account-head, .vv-account-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.vv-account-head { justify-content: space-between; gap: 1rem; }
+.vv-account-head h1 { font-size: clamp(1.55rem, 4cqi, 2rem); line-height: 1.2; }
+.vv-account-head a, .vv-account-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--vv-line);
+  background: var(--card);
+  border-radius: 2rem;
+  min-height: 2.75rem;
+  padding: .5rem 1rem;
+  font-size: .875rem;
+  font-weight: 500;
+}
+.vv-account-links a { flex: 1 1 7.75rem; padding-inline: .5rem; }
+.vv-account :is(a,button,input,select):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.vv-account-head a:hover, .vv-account-links a:hover {
+  color: var(--primary);
+  background: var(--account-tint);
+  border-color: var(--account-edge);
+}
+.vv-profile > div[id] { scroll-margin-top: 6rem; }
+.vv-account :is(section, .vv-account-photo > form, .vv-account-actions) {
+  border: 1px solid var(--vv-line);
+  border-radius: var(--vv-surface);
+  box-shadow: var(--vv-shadow);
+  padding: clamp(1rem, 4cqi, 1.875rem);
+}
+.vv-profile > div:target > :is(form,section) { border-color: var(--primary); }
+.vv-account h2 { letter-spacing: -.025em; }
+.vv-account-photo > form {
+  background: linear-gradient(120deg,var(--account-tint),var(--card) 70%);
+}
+.vv-account-photo form > div:first-child > span {
+  box-shadow: 0 0 0 4px var(--card), 0 0 0 6px var(--account-edge);
+}
+.vv-account-data dl { grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: .75rem; }
+.vv-account-data dl > div, .vv-profile #privacidade section > div:first-of-type {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--muted);
+}
+.vv-profile #privacidade section > div:first-of-type {
+  border: 1px solid color-mix(in srgb,var(--destructive) 25%,var(--border));
+  background: color-mix(in srgb,var(--destructive) 4%,var(--card));
+}
+.vv-profile #seguranca button[aria-expanded] {
+  text-align: left;
+  padding-inline: .625rem;
+  border-radius: .875rem;
+  margin-block: .375rem;
+}
+.vv-profile #seguranca button[aria-expanded]:is(:hover,[aria-expanded=true]) {
+  background: var(--account-tint);
+  color: var(--primary);
+}
+.vv-profile #seguranca form { padding-top: .625rem; }
+.vv-profile #sessoes .divide-y svg, .vv-settings h2 svg {
+  box-sizing: content-box;
+  background: var(--account-tint);
+  border-radius: .75rem;
+  padding: .5rem;
+  flex-shrink: 0;
+}
+.vv-account :is(input:not([type=checkbox]),select) { min-width: 0; max-width: 100%; }
+.vv-account [role=alert], .vv-settings [role=status]:not(:empty) {
+  padding: .875rem;
+  border-radius: .875rem;
+  background: var(--account-tint);
+}
+.vv-account [role=alert] { background: color-mix(in srgb,var(--destructive) 7%,var(--card)); }
+.vv-settings .vv-style-options { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.vv-settings .vv-color-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.vv-settings .vv-color-options label { flex-wrap: wrap; }
+.vv-settings .vv-color-options select { min-height: 2.75rem; }
+.vv-settings [role=group] button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+}
+.vv-settings button[aria-pressed=true] {
+  background: var(--account-tint);
+  border-color: var(--primary);
+  color: var(--foreground);
+}
+.vv-settings button[aria-pressed=true] svg { color: var(--primary); }
+.vv-settings .vv-account-actions { background: var(--card); padding-block: 1rem; }
+@container account (width < 46rem) {
+  .vv-settings .vv-style-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vv-settings .vv-color-options { grid-template-columns: 1fr; }
+}
+@container account (width < 34rem) {
+  .vv-settings .vv-style-options { grid-template-columns: 1fr; }
+  .vv-settings [role=group] button, .vv-account-actions button,
+  .vv-profile form > div:last-child button, .vv-profile #seguranca button[type=submit],
+  .vv-profile #sessoes .divide-y button { width: 100%; }
+  .vv-profile #sessoes .divide-y > div { flex-direction: column; align-items: stretch; }
+  .vv-account :is(input,select) { font-size: 1rem; }
+  .vv-account dialog { padding: 1rem; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+}
