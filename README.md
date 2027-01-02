@@ -488,3 +488,7 @@ Em /outfits/new, selecione um espaço do look para filtrar o closet ou use o ata
 ## Etapa 16.8 — Meus looks e Favoritos
 
 As coleções usam a mesma apresentação para fotos, paleta e avisos de revisão. Em Meus looks, combine busca, cor e situação com a ordenação por última alteração ou nome. Limpar filtros mantém a ordenação escolhida. Em Favoritos, a ação de remoção conserva as peças, as combinações pessoais e o histórico. Looks com peças ausentes não oferecem registro de uso.
+
+## Etapa 16.9 — Histórico de looks
+
+O histórico agrupa registros por data de uso, com os mais recentes primeiro. Datas e períodos seguem o horário de Brasília. Os atalhos incluem o mês atual, 7, 30 ou 90 dias e todo o histórico. A busca considera os nomes registrados na data do uso. Fotos e paleta mostram as peças atuais. Cada ponto representa um uso, até três pontos por dia. Selecione um dia para restringir a lista sem alterar os indicadores do período. Se a busca ou o período não tiver equivalente em Estatísticas, o link abre a visão geral.
