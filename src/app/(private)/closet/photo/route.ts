@@ -1,3 +1,4 @@
+import { thumbnail } from "@/lib/closet/thumbnail"
 import { connection } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { uuid } from "@/lib/closet/validation"
@@ -23,5 +24,6 @@ export async function GET(request: Request) {
   if (!path || !path.startsWith(owner + "/") || path.includes("..")) return missing()
   const { data: file } = await db.storage.from("clothing-images").download(path)
   if (!file || !["image/png","image/jpeg","image/webp"].includes(file.type)) return missing()
-  return new Response(file,{headers:{ ...headers, "Content-Type":file.type }})
+  const photo = await thumbnail(file, new URL(request.url).searchParams.get("thumb"))
+  return new Response(photo,{headers:{ ...headers, "Content-Type":photo.type }})
 }
