@@ -500,3 +500,9 @@ A tela exibe frequência semanal, cobertura do closet atual, participação das 
 ## Etapa 16.11 — Perfil e Configurações
 
 Em /profile, os atalhos levam à identificação, à segurança e, quando a sessão é verificada, às sessões e à privacidade. Em /settings, as escolhas de estilo, paleta e conforto indicam a seleção com uma marca de verificação. As duas páginas usam account-view.css. As regras de acesso, de exclusão e de cálculo das sugestões continuam iguais.
+
+## Etapa 16.12 — Autenticação e revisão visual geral
+
+Login, cadastro, recuperação, nova senha, confirmação de acesso e resultado da alteração de e-mail compartilham AuthShell e auth-view.css. O cabeçalho usa o seletor de tema compacto no celular. As telas mantêm os mesmos destinos, validações e chamadas ao Supabase.
+
+Na revisão visual, confira os temas, a navegação por teclado e a largura das páginas públicas e privadas. Teste também links incompletos, campos inválidos e avisos de envio.
