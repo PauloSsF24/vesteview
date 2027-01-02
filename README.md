@@ -506,3 +506,7 @@ Em /profile, os atalhos levam à identificação, à segurança e, quando a sess
 Login, cadastro, recuperação, nova senha, confirmação de acesso e resultado da alteração de e-mail compartilham AuthShell e auth-view.css. O cabeçalho usa o seletor de tema compacto no celular. As telas mantêm os mesmos destinos, validações e chamadas ao Supabase.
 
 Na revisão visual, confira os temas, a navegação por teclado e a largura das páginas públicas e privadas. Teste também links incompletos, campos inválidos e avisos de envio.
+
+## Etapa 17.5.2 — Miniaturas privadas
+
+A rota /closet/photo usa sharp no servidor após autenticar o usuário, conferir a peça e baixar a imagem privada. O parâmetro thumb=small limita o lado maior a 256 px e thumb=card a 640 px. A conversão WebP mantém a proporção e só substitui a resposta quando reduz o arquivo. Sem o parâmetro, a rota entrega o original. Arquivos pequenos, animações detectadas e falhas de conversão mantêm o original. O Storage e os cabeçalhos private, no-store permanecem inalterados. O processamento consome CPU e não reduz a transferência do Storage para o servidor.
