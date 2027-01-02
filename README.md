@@ -496,3 +496,7 @@ O histórico agrupa registros por data de uso, com os mais recentes primeiro. Da
 ## Etapa 16.10 — Estatísticas e gráficos
 
 A tela exibe frequência semanal, cobertura do closet atual, participação das peças nos usos e as cinco combinações mais usadas. Selecione uma barra para ver a porcentagem e as datas do dia da semana. Cada data abre o Histórico. Na paleta, selecione uma cor para destacar sua proporção no closet atual. Favoritos atuais e distribuição de cores independem do período. Uma combinação pode conter várias peças, então as porcentagens de uso das peças não precisam somar 100%.
+
+## Etapa 16.11 — Perfil e Configurações
+
+Em /profile, os atalhos levam à identificação, à segurança e, quando a sessão é verificada, às sessões e à privacidade. Em /settings, as escolhas de estilo, paleta e conforto indicam a seleção com uma marca de verificação. As duas páginas usam account-view.css. As regras de acesso, de exclusão e de cálculo das sugestões continuam iguais.
