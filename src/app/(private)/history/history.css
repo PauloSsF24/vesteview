@@ -1,0 +1,80 @@
+.vv-history { container: history / inline-size; }
+.vv-history :is(a,button):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.vv-history button:enabled { cursor: pointer; }
+.vv-periods { display: flex; flex-wrap: wrap; gap: .5rem; }
+.vv-periods a[aria-current] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.vv-history-filters {
+  display: grid;
+  align-items: end;
+  gap: .75rem;
+  grid-template-columns: minmax(0,1fr) 10rem 10rem auto auto;
+}
+.vv-history-filters input[type=search] { padding-left: 2.5rem; }
+.vv-history-filters input[type=date] { min-width: 0; max-width: 100%; }
+.vv-history-totals > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0,1fr);
+  column-gap: .875rem;
+}
+.vv-history-totals svg {
+  grid-row: span 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: .75rem;
+  border-radius: 1rem;
+  background: var(--secondary);
+}
+.vv-history-totals p { margin: 0; overflow-wrap: anywhere; }
+.vv-history-body {
+  display: grid;
+  grid-template-columns: 20rem minmax(0,1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.vv-calendar h2 { text-align: center; font-size: .9375rem; }
+.vv-dates a { font-weight: 600; }
+.vv-dates a[aria-current] { box-shadow: 0 3px 10px color-mix(in srgb,var(--primary) 24%,transparent); }
+.vv-date-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+.vv-date-heading span { color: var(--muted-foreground); font-weight: 500; }
+article + .vv-date-heading { padding-top: .75rem; }
+.vv-history-actions > button { margin-left: auto; }
+@media (min-height: 34rem) {
+  @container history (min-width: 52rem) {
+    .vv-calendar { position: sticky; top: 1rem; }
+  }
+}
+@container history (max-width: 54rem) {
+  .vv-history-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vv-history-filters label:first-child { grid-column: 1/-1; }
+}
+@container history (max-width: 51.99rem) {
+  .vv-history-body { grid-template-columns: minmax(0,1fr); }
+  .vv-calendar { width: 100%; max-width: 34rem; margin-inline: auto; }
+}
+@container history (max-width: 40rem) {
+  .vv-history-totals > div { display: block; padding: .625rem .25rem; text-align: center; }
+  .vv-history-totals svg { margin: 0 auto .3rem; width: 2rem; height: 2rem; padding: .4rem; }
+  .vv-history-totals p:last-child { font-size: .75rem; }
+  .vv-periods a { padding-inline: .75rem; font-size: .8125rem; }
+  .vv-history .vv-collection-card { padding: .875rem; }
+}
+@container history (max-width: 24rem) {
+  .vv-history-filters { padding: .875rem; }
+  .vv-history-filters label { grid-column: 1/-1; }
+  .vv-history-filters :is(button,a) { font-size: .8125rem; padding-inline: .4rem; }
+  .vv-calendar { padding: .625rem; }
+  .vv-calendar h2 { font-size: .875rem; }
+}
+@container combination (max-width: 22rem) {
+  .vv-history-actions > :is(button,div), .vv-history-actions > div > div,
+  .vv-history-actions > div > div > button { width: 100%; justify-content: center; }
+}
