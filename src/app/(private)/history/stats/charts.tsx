@@ -54,7 +54,7 @@ export function Ranking({items,total}:{items:Stats["ranking"];total:number}) {
     {!rows.length && <p className="text-sm text-muted-foreground">Todas as peças têm uso registrado neste período.</p>}
     <ul className="vv-ranking divide-y">{rows.slice(0,limit).map(p=><li key={p.id} className="flex items-center gap-3 py-3">
       <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted">
-        {p.photo?<Image fill unoptimized sizes="56px" className="object-contain" alt="" src={"/closet/photo?id="+p.id+"&v="+encodeURIComponent(p.updated_at)}/>:<Shirt size={20}/>}
+        {p.photo?<Image fill unoptimized sizes="56px" className="object-contain" alt="" src={"/closet/photo?id="+p.id+"&v="+encodeURIComponent(p.updated_at) + "&thumb=small"}/>:<Shirt size={20}/>}
       </span>
       <div className="min-w-0 flex-1">
         <Link prefetch={false} href={"/closet/edit?id="+p.id} className="text-sm font-medium wrap-anywhere hover:underline">{p.name}</Link>

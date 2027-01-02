@@ -12,7 +12,7 @@ import { interval, swatch, type Item } from "@/lib/closet/gallery"
 function Picture({ item, large = false }: { item: Item; large?: boolean }) {
   const [failed,setFailed] = useState(false)
   return item.hasPhoto && !failed
-    ? <Image alt={item.name} src={"/closet/photo?id=" + item.id + "&v=" + encodeURIComponent(item.updated_at)} fill unoptimized onError={() => setFailed(true)}
+    ? <Image alt={item.name} src={"/closet/photo?id=" + item.id + "&v=" + encodeURIComponent(item.updated_at) + (large ? "" : "&thumb=card")} fill unoptimized onError={() => setFailed(true)}
         className="object-contain p-2 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
     : <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
         <Shirt className="text-primary/70" strokeWidth={1.2} size={large ? 72 : 36} />

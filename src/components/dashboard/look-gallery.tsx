@@ -18,7 +18,7 @@ export function Photo({ piece, large }: { piece: LookItem; large: boolean }) {
     </span>
   )
   return <Image fill unoptimized alt={piece.name}
-    src={"/closet/photo?id=" + piece.id + "&v=" + encodeURIComponent(piece.updated_at)}
+    src={"/closet/photo?id=" + piece.id + "&v=" + encodeURIComponent(piece.updated_at) + (large ? "&thumb=card" : "&thumb=small")}
     onError={() => setFailed(true)}
     className="object-contain p-1.5 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
 }

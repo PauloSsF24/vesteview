@@ -25,7 +25,7 @@ function Photo({piece}:{piece:Piece}) {
   return <span className="vv-builder-photo relative grid aspect-square w-full place-items-center rounded-xl bg-muted/60">
     {piece.hasPhoto && !failed ?
       <Image fill unoptimized alt="" className="object-contain p-2"
-        src={"/closet/photo?id="+piece.id+"&v="+encodeURIComponent(piece.updated_at)}
+        src={"/closet/photo?id="+piece.id+"&v="+encodeURIComponent(piece.updated_at) + "&thumb=card"}
         onError={()=>setFailed(true)}/> :
       <span className="text-center text-xs text-muted-foreground"><Shirt aria-hidden className="mx-auto mb-1 text-primary"/>{failed ? "Foto indisponível" : "Sem foto"}</span>}
   </span>
