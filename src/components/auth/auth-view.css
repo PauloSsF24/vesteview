@@ -1,0 +1,145 @@
+.vv-auth {
+  --entry-line: color-mix(in srgb, var(--border) 85%, transparent);
+  --entry-gap: clamp(1rem, 3vw, 2.5rem);
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0,1fr);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--background) 97%, var(--primary));
+}
+.vv-auth-header {
+  background: color-mix(in srgb, var(--card) 84%, transparent);
+  border-bottom: 1px solid var(--entry-line);
+}
+.vv-auth-header > div, .vv-auth-body {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--entry-gap);
+}
+.vv-auth-header > div {
+  min-height: 4.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding-block: .5rem;
+}
+.vv-auth-header .vv-auth-logo { width: 9.5rem; }
+.vv-auth-header [role=group] {
+  border-radius: 999px;
+  gap: .125rem;
+  padding: .25rem;
+}
+.vv-auth-header button {
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+}
+.vv-auth-body {
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  max-width: 35rem;
+  padding-block: clamp(1.25rem, 5vh, 4rem);
+}
+.vv-auth-photo { display: none; }
+.vv-auth-card {
+  background: var(--card);
+  border: 1px solid var(--entry-line);
+  border-radius: 1.5rem;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  box-shadow: 0 2px 5px rgb(30 12 56 / .025), 0 10px 30px rgb(30 12 56 / .035);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  place-items: center;
+}
+.vv-auth-content { width: 100%; max-width: 25rem; overflow-wrap: anywhere; }
+.vv-auth-card h1 {
+  font-size: clamp(1.55rem, 3.2vw, 2rem);
+  font-weight: 650;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.vv-auth-card h1 + p { color: var(--muted-foreground); line-height: 1.55; }
+.vv-auth-card form { margin-top: 1.5rem; }
+.vv-auth-card input {
+  min-width: 0;
+  width: 100%;
+  font-size: 1rem;
+  height: 3rem;
+  padding-inline: .95rem;
+  border-radius: .875rem;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--input);
+}
+.vv-auth-card input#password { padding-right: 3.25rem; }
+.vv-auth-card input[aria-invalid=true] { border-color: var(--destructive); }
+.vv-auth-card button[type=submit] {
+  width: 100%;
+  min-height: 3rem;
+  height: auto;
+  white-space: normal;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+.vv-auth-card button[type=submit]:disabled { opacity: .7; cursor: wait; }
+.vv-auth :is(a,button:enabled) { cursor: pointer; }
+.vv-auth :is(input,button,a):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.vv-auth-card [role=alert], .vv-auth-card [role=status] {
+  border-radius: .875rem;
+  padding: .875rem 1rem;
+  font-size: .9375rem;
+  line-height: 1.5;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.vv-auth-card [role=alert] {
+  background: color-mix(in srgb, var(--destructive) 6%, var(--card));
+  color: var(--destructive);
+  border-inline-start: 3px solid currentColor;
+}
+.vv-auth-footer { border-top: 1px solid var(--entry-line); padding-top: 1.125rem; margin-top: 1.375rem; }
+.vv-auth-card a:not(.bg-primary) { color: var(--primary); text-underline-offset: .2em; }
+.vv-auth-card a:not(.bg-primary):hover { text-decoration: underline; }
+@media (min-width: 60rem) {
+  .vv-auth-body {
+    max-width: 72rem;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    gap: 1.25rem;
+  }
+  .vv-auth-photo {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(31rem, 66dvh, 42rem);
+    border-radius: 1.5rem;
+    padding: clamp(2rem, 4vw, 3.5rem);
+    color: white;
+    background: linear-gradient(180deg, transparent 15%, rgb(20 12 34 / .18) 38%, rgb(20 12 34 / .94) 100%),
+      url("/vesteview-editorial.webp") center / cover, #251935;
+  }
+  .vv-auth-photo p { font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.05; font-weight: 600; letter-spacing: -.045em; }
+  .vv-auth-photo span { margin-top: 1.25rem; line-height: 1.6; max-width: 32ch; }
+}
+@media (max-width: 39.999rem) {
+  .vv-auth-header > div { min-height: 4.25rem; padding-inline: .75rem; }
+  .vv-auth-header .vv-auth-logo { width: min(36vw, 8.5rem); }
+  .vv-auth-header button { width: 2.75rem; padding: 0; }
+  .vv-auth-card { border-radius: 1.25rem; }
+  .vv-auth-body { align-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vv-auth :is(input,button,a) { transition: none; }
+}

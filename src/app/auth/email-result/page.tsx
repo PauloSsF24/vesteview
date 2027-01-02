@@ -1,3 +1,4 @@
+import { AuthShell } from "@/components/auth/auth-shell"
 import { Suspense } from "react"
 import Link from "next/link"
 
@@ -6,7 +7,7 @@ type Props={searchParams:Promise<{state?:string|string[]}>}
 
 async function Status({searchParams}:Props) {
   const {state}=await searchParams
-  return <div className="max-w-md space-y-5 rounded-3xl border bg-card p-7">
+  return <div className="space-y-5">
     <h1 className="text-2xl font-semibold">Alteração de e-mail</h1>
     <p className="text-sm leading-6 text-muted-foreground">
       {state==="invalid" ? "Não foi possível validar este link. Confira o endereço no perfil. Se a troca ainda estiver pendente, abra o link mais recente no navegador em que fez o pedido." :
@@ -18,7 +19,7 @@ async function Status({searchParams}:Props) {
 }
 
 export default function ResultPage(props:Props) {
-  return <main className="grid min-h-dvh place-items-center p-5">
+  return <AuthShell>
     <Suspense fallback={<p role="status">Verificando…</p>}><Status {...props}/></Suspense>
-  </main>
+  </AuthShell>
 }

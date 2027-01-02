@@ -14,7 +14,7 @@ const labels = {
   login: ["Boas-vindas de volta", "Entre para acessar seu guarda-roupa.", "Entrar"],
   register: ["Crie sua conta", "Comece a organizar suas peças e seus looks.", "Criar conta"],
   forgot: ["Esqueceu a senha?", "Informe seu e-mail para receber o link de recuperação.", "Enviar link"],
-  recovery: ["Escolha uma nova senha", "Use pelo menos 8 caracteres.", "Salvar nova senha"],
+  recovery: ["Escolha uma nova senha", "Crie uma senha diferente da anterior.", "Salvar nova senha"],
   email: ["Confirme seu e-mail", "Continue para ativar sua conta no VesteView.", "Confirmar e entrar"],
 }
 type Mode = keyof typeof labels
@@ -89,6 +89,7 @@ export function AuthForm({ mode, token, sessionUserId }: { mode: Mode; token?: s
 
   function field(key: "name" | "email" | "password" | "repeat", label: string, autoComplete: string) {
     const secret = key === "password" || key === "repeat"
+    const hint = key === "password" && change && !errors[key]
     return (
       <div className="space-y-2">
         <label className="text-sm font-medium" htmlFor={key}>{label}</label>
@@ -96,14 +97,15 @@ export function AuthForm({ mode, token, sessionUserId }: { mode: Mode; token?: s
           <Input {...register(key)} id={key} autoComplete={autoComplete}
             type={secret ? visible ? "text" : "password" : key === "email" ? "email" : "text"}
             className="h-12 rounded-xl bg-card pr-12 text-base"
-            aria-invalid={!!errors[key]} aria-describedby={errors[key] ? key + "-error" : undefined} />
+            aria-invalid={!!errors[key]} aria-describedby={errors[key] ? key + "-error" : hint ? "password-hint" : undefined} />
           {key === "password" && (
             <button type="button" onClick={() => setVisible(!visible)} className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-xl text-muted-foreground focus-visible:outline-ring"
-              aria-label={visible ? "Ocultar senha" : "Mostrar senha"} aria-pressed={visible}>
+              aria-label={change ? "Mostrar senha e confirmação" : "Mostrar senha"} aria-pressed={visible}>
               {visible ? <EyeOff size={19} /> : <Eye size={19} />}
             </button>
           )}
         </div>
+        {hint && <p id="password-hint" className="text-sm text-muted-foreground">Use pelo menos 8 caracteres.</p>}
         {errors[key] && <p id={key+"-error"} className="text-sm text-destructive">{errors[key]?.message}</p>}
       </div>
     )
@@ -115,7 +117,7 @@ export function AuthForm({ mode, token, sessionUserId }: { mode: Mode; token?: s
       {notice ? <p role="status" className="mt-6 rounded-xl bg-secondary p-4 text-secondary-foreground">{notice}</p> : (
         <>
           <p className="mt-3 text-muted-foreground">{subtitle}</p>
-          <form method="post" onSubmit={submit} noValidate className="mt-8 space-y-5">
+          <form method="post" onSubmit={submit} noValidate aria-busy={isSubmitting} className="mt-8 space-y-5">
             {mode === "register" && field("name","Nome","name")}
             {mode !== "email" && mode !== "recovery" && field("email","E-mail","email")}
             {(change || mode === "login") && field("password",mode === "recovery" ? "Nova senha" : "Senha",change ? "new-password" : "current-password")}
@@ -128,7 +130,7 @@ export function AuthForm({ mode, token, sessionUserId }: { mode: Mode; token?: s
           </form>
         </>
       )}
-      <div className="mt-7 text-center text-sm text-muted-foreground">
+      <div className="vv-auth-footer mt-7 text-center text-sm text-muted-foreground">
         {mode === "login" ? <>Ainda não tem conta? <Link className={link} href="/register">Criar conta</Link></> :
           mode === "recovery" && notice ? <Link className={link} href="/dashboard">Acessar meu painel</Link> :
           <Link className={link} href="/login">Voltar para o login</Link>}
